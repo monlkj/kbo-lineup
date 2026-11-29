@@ -1,3 +1,4 @@
+import {COACH_CATALOG} from './coaching.js';
 import {cardLevel,levelLimit,migrateGrowth,addEnhancement} from './growth-rules.js';
 import {legendCandidates} from './legend-registry.js';
 import {coachAssigned,ownedCoaches,migrateCoachStorage} from './coaching.js';
@@ -41,7 +42,7 @@ export function transcendBlockReason(state,id,ids=[]){const card=state.players.f
 export function transcend(state,id,ids=[]){fresh(state);const reason=transcendBlockReason(state,id,ids);if(reason)throw Error(reason);const c=migrateGrowth(player(state,id)),q=transcendQuote(c),gone=new Set(ids);const inventory=q.tickets?removeItem(state.inventory,'transcend_ticket'):state.inventory;return {success:true,state:{...state,inventory,players:state.players.filter(p=>!gone.has(p.uniqueId)).map(p=>p.uniqueId===id?{...c,transcendBreaks:(c.transcendBreaks||0)+1}:p)}};}
 
 export const STAT_NAMES={contact:'정확',power:'파워',eye:'선구',speed:'주력',field:'수비',control:'제구',stuff:'구위',stamina:'체력',fastball:'직구',breaking:'변화'};
-export const COACHES=scoutMaterials.coaches;
+export const COACHES=COACH_CATALOG;
 export const franchise=team=>({해태:'KIA',SK:'SSG',OB:'두산',MBC:'LG',빙그레:'한화',넥센:'키움',우리:'키움',히어로즈:'키움',현대:'키움',삼미:'키움',청보:'키움',태평양:'키움',쌍방울:'SSG'}[team]||team);
 export function nationalEvidence(card){return scoutMaterials.national.find(n=>n.name===card.name&&n.year===card.year&&n.team===card.team)||null;}
 const recipeRatingCache=new WeakMap();

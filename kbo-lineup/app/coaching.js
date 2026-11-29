@@ -1,5 +1,8 @@
 import materials from '../data/scout-materials.json' with {type:'json'};
-export const COACH_CATALOG=materials.coaches;
+import history from '../data/coach-history.json' with {type:'json'};
+export const COACH_CATALOG=[...materials.coaches,...history.coaches];
+export const COACH_HISTORY=history;
+export const coachPortrait=name=>{const alias={'래리 서튼':'서튼','트레이 힐만':'힐만','카를로스 수베로':'수베로','맷 윌리엄스':'윌리엄스','김응룡':'김응용'}[name]||name;return history.portraits[alias]||Object.entries(history.portraits).find(([n])=>n.replace(/\s/g,'')===alias.replace(/\s/g,''))?.[1]||null;};
 export const COACH_SLOTS={M:'감독',HD:'수석 코치',HC:'타격 코치',PC:'투수 코치',DC:'주수 코치',BC:'불펜 코치'};
 export function coachFits(coach,slot){const role=coach?.role||'';return ({M:/감독/,HD:/수석/,HC:/타격/,PC:/투수|불펜/,DC:/주루|작전|수비|외야/,BC:/불펜|배터리/}[slot])?.test(role)||false;}
 // Reads legacy items for compatibility; writes always use the separate coach collection.

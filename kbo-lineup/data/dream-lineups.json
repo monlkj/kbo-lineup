@@ -1,0 +1,626 @@
+{
+  "source": "사용자 지정 10구단 역대 드림팀 · 2026-11-29",
+  "activeEnabled": false,
+  "teams": {
+    "KIA": {
+      "batters": [
+        {
+          "name": "이순철",
+          "position": "CF"
+        },
+        {
+          "name": "버나디나",
+          "position": "RF"
+        },
+        {
+          "name": "이종범",
+          "position": "SS"
+        },
+        {
+          "name": "한대화",
+          "position": "3B"
+        },
+        {
+          "name": "최형우",
+          "position": "LF"
+        },
+        {
+          "name": "나지완",
+          "position": "DH"
+        },
+        {
+          "name": "장성호",
+          "position": "1B"
+        },
+        {
+          "name": "장채근",
+          "position": "C"
+        },
+        {
+          "name": "김선빈",
+          "position": "2B"
+        }
+      ],
+      "starters": [
+        "선동열",
+        "윤석민",
+        "양현종",
+        "이강철",
+        "조계현"
+      ],
+      "relief": [
+        "유동훈",
+        "김윤동",
+        "신용운",
+        "한기주",
+        "김정수",
+        "임창용"
+      ],
+      "bench": [
+        "김민식",
+        "안치홍",
+        "홍현우",
+        "김일권",
+        "김주찬"
+      ]
+    },
+    "삼성": {
+      "batters": [
+        {
+          "name": "박한이",
+          "position": "CF"
+        },
+        {
+          "name": "나바로",
+          "position": "2B"
+        },
+        {
+          "name": "이승엽",
+          "position": "1B"
+        },
+        {
+          "name": "최형우",
+          "position": "LF"
+        },
+        {
+          "name": "양준혁",
+          "position": "DH"
+        },
+        {
+          "name": "장효조",
+          "position": "RF"
+        },
+        {
+          "name": "박석민",
+          "position": "3B"
+        },
+        {
+          "name": "이만수",
+          "position": "C"
+        },
+        {
+          "name": "류중일",
+          "position": "SS"
+        }
+      ],
+      "starters": [
+        "김시진",
+        "밴덴헐크",
+        "배영수",
+        "박충식",
+        "윤성환"
+      ],
+      "relief": [
+        "안지만",
+        "권혁",
+        "심창민",
+        "정현욱",
+        "권오준",
+        "오승환"
+      ],
+      "bench": [
+        "진갑용",
+        "마해영",
+        "박진만",
+        "구자욱",
+        "박해민"
+      ]
+    },
+    "LG": {
+      "batters": [
+        {
+          "name": "이병규",
+          "position": "CF"
+        },
+        {
+          "name": "김재박",
+          "position": "SS"
+        },
+        {
+          "name": "박용택",
+          "position": "LF"
+        },
+        {
+          "name": "백인천",
+          "position": "RF"
+        },
+        {
+          "name": "서용빈",
+          "position": "1B"
+        },
+        {
+          "name": "김재현",
+          "position": "DH"
+        },
+        {
+          "name": "정성훈",
+          "position": "3B"
+        },
+        {
+          "name": "김동수",
+          "position": "C"
+        },
+        {
+          "name": "이종열",
+          "position": "2B"
+        }
+      ],
+      "starters": [
+        "이상훈",
+        "김태원",
+        "켈리",
+        "리즈",
+        "소사"
+      ],
+      "relief": [
+        "봉중근",
+        "고우석",
+        "하기룡",
+        "신정락",
+        "정우영",
+        "김용수"
+      ],
+      "bench": [
+        "조인성",
+        "히메네즈",
+        "류지현",
+        "이진영",
+        "홍창기"
+      ]
+    },
+    "두산": {
+      "batters": [
+        {
+          "name": "이종욱",
+          "position": "CF"
+        },
+        {
+          "name": "김현수",
+          "position": "LF"
+        },
+        {
+          "name": "우즈",
+          "position": "1B"
+        },
+        {
+          "name": "김동주",
+          "position": "3B"
+        },
+        {
+          "name": "김재환",
+          "position": "DH"
+        },
+        {
+          "name": "양의지",
+          "position": "C"
+        },
+        {
+          "name": "심정수",
+          "position": "RF"
+        },
+        {
+          "name": "오재원",
+          "position": "2B"
+        },
+        {
+          "name": "김재호",
+          "position": "SS"
+        }
+      ],
+      "starters": [
+        "미란다",
+        "린드블럼",
+        "니퍼트",
+        "장원준",
+        "유희관"
+      ],
+      "relief": [
+        "박철순",
+        "김선우",
+        "장호연",
+        "알칸타라",
+        "고창성",
+        "진필중"
+      ],
+      "bench": [
+        "홍성흔",
+        "오재일",
+        "허경민",
+        "민병헌",
+        "박건우"
+      ]
+    },
+    "롯데": {
+      "batters": [
+        {
+          "name": "손아섭",
+          "position": "RF"
+        },
+        {
+          "name": "호세",
+          "position": "LF"
+        },
+        {
+          "name": "박정태",
+          "position": "2B"
+        },
+        {
+          "name": "마해영",
+          "position": "1B"
+        },
+        {
+          "name": "이대호",
+          "position": "3B"
+        },
+        {
+          "name": "홍성흔",
+          "position": "DH"
+        },
+        {
+          "name": "가르시아",
+          "position": "CF"
+        },
+        {
+          "name": "강민호",
+          "position": "C"
+        },
+        {
+          "name": "박기혁",
+          "position": "SS"
+        }
+      ],
+      "starters": [
+        "최동원",
+        "염종석",
+        "주형광",
+        "손민한",
+        "박세웅"
+      ],
+      "relief": [
+        "김원중",
+        "진명호",
+        "구승민",
+        "강영식",
+        "최준용",
+        "손승락"
+      ],
+      "bench": [
+        "정훈",
+        "조성환",
+        "황재균",
+        "전준우",
+        "김응국"
+      ]
+    },
+    "SSG": {
+      "batters": [
+        {
+          "name": "정근우",
+          "position": "2B"
+        },
+        {
+          "name": "이진영",
+          "position": "LF"
+        },
+        {
+          "name": "최정",
+          "position": "3B"
+        },
+        {
+          "name": "박경완",
+          "position": "C"
+        },
+        {
+          "name": "로맥",
+          "position": "1B"
+        },
+        {
+          "name": "이호준",
+          "position": "DH"
+        },
+        {
+          "name": "박재홍",
+          "position": "RF"
+        },
+        {
+          "name": "김강민",
+          "position": "CF"
+        },
+        {
+          "name": "김성현",
+          "position": "SS"
+        }
+      ],
+      "starters": [
+        "김광현",
+        "앤더슨",
+        "켈리",
+        "폰트",
+        "이승호"
+      ],
+      "relief": [
+        "정우람",
+        "박희수",
+        "서진용",
+        "노경은",
+        "채병용",
+        "정대현"
+      ],
+      "bench": [
+        "이재원",
+        "박정권",
+        "나주환",
+        "한유섬",
+        "최지훈"
+      ]
+    },
+    "한화": {
+      "batters": [
+        {
+          "name": "정근우",
+          "position": "2B"
+        },
+        {
+          "name": "데이비스",
+          "position": "CF"
+        },
+        {
+          "name": "김태균",
+          "position": "DH"
+        },
+        {
+          "name": "장종훈",
+          "position": "SS"
+        },
+        {
+          "name": "로사리오",
+          "position": "1B"
+        },
+        {
+          "name": "이범호",
+          "position": "3B"
+        },
+        {
+          "name": "송지만",
+          "position": "RF"
+        },
+        {
+          "name": "유승안",
+          "position": "C"
+        },
+        {
+          "name": "이용규",
+          "position": "LF"
+        }
+      ],
+      "starters": [
+        "류현진",
+        "박찬호",
+        "송진우",
+        "정민철",
+        "폰세"
+      ],
+      "relief": [
+        "한용덕",
+        "정우람",
+        "송창식",
+        "박정진",
+        "안영명",
+        "구대성"
+      ],
+      "bench": [
+        "최재훈",
+        "하주석",
+        "노시환",
+        "최진행",
+        "이영우"
+      ]
+    },
+    "키움": {
+      "batters": [
+        {
+          "name": "서건창",
+          "position": "DH"
+        },
+        {
+          "name": "이택근",
+          "position": "LF"
+        },
+        {
+          "name": "강정호",
+          "position": "3B"
+        },
+        {
+          "name": "박병호",
+          "position": "1B"
+        },
+        {
+          "name": "이정후",
+          "position": "CF"
+        },
+        {
+          "name": "김하성",
+          "position": "SS"
+        },
+        {
+          "name": "유한준",
+          "position": "RF"
+        },
+        {
+          "name": "박동원",
+          "position": "C"
+        },
+        {
+          "name": "김혜성",
+          "position": "2B"
+        }
+      ],
+      "starters": [
+        "안우진",
+        "밴헤켄",
+        "후라도",
+        "브리검",
+        "하영민"
+      ],
+      "relief": [
+        "조상우",
+        "오주원",
+        "한현희",
+        "김상수",
+        "김태훈",
+        "손승락"
+      ],
+      "bench": [
+        "허도환",
+        "송성문",
+        "김민성",
+        "고종욱",
+        "이용규"
+      ]
+    },
+    "NC": {
+      "batters": [
+        {
+          "name": "박민우",
+          "position": "2B"
+        },
+        {
+          "name": "알테어",
+          "position": "CF"
+        },
+        {
+          "name": "나성범",
+          "position": "RF"
+        },
+        {
+          "name": "테임즈",
+          "position": "1B"
+        },
+        {
+          "name": "양의지",
+          "position": "C"
+        },
+        {
+          "name": "이호준",
+          "position": "DH"
+        },
+        {
+          "name": "박석민",
+          "position": "3B"
+        },
+        {
+          "name": "권희동",
+          "position": "LF"
+        },
+        {
+          "name": "김주원",
+          "position": "SS"
+        }
+      ],
+      "starters": [
+        "페디",
+        "해커",
+        "찰리 쉬렉",
+        "루친스키",
+        "손민한"
+      ],
+      "relief": [
+        "구창모",
+        "임정호",
+        "원종현",
+        "김영규",
+        "이용찬",
+        "임창민"
+      ],
+      "bench": [
+        "김태군",
+        "모창민",
+        "노진혁",
+        "이명기",
+        "박건우"
+      ]
+    },
+    "KT": {
+      "batters": [
+        {
+          "name": "이대형",
+          "position": "CF"
+        },
+        {
+          "name": "마르테",
+          "position": "3B"
+        },
+        {
+          "name": "로하스",
+          "position": "LF"
+        },
+        {
+          "name": "유한준",
+          "position": "RF"
+        },
+        {
+          "name": "강백호",
+          "position": "1B"
+        },
+        {
+          "name": "박경수",
+          "position": "2B"
+        },
+        {
+          "name": "황재균",
+          "position": "DH"
+        },
+        {
+          "name": "장성우",
+          "position": "C"
+        },
+        {
+          "name": "심우준",
+          "position": "SS"
+        }
+      ],
+      "starters": [
+        "고영표",
+        "데스파이네",
+        "쿠에바스",
+        "피어밴드",
+        "엄상백"
+      ],
+      "relief": [
+        "김재윤",
+        "김민수",
+        "손동현",
+        "주권",
+        "이대은",
+        "박영현"
+      ],
+      "bench": [
+        "김준태",
+        "문상철",
+        "오윤석",
+        "조용호",
+        "김민혁"
+      ]
+    }
+  }
+}

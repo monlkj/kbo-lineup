@@ -1,0 +1,6 @@
+Coach portraits: KBO official annual guidebooks, 2009–2025.
+Each portrait's source PDF and page number is recorded in data/coach-history.json.
+Portraits can show a different season's uniform from the card year.
+Sources: https://www.koreabaseball.com/Kbo/Board/Ebook/EbookYear.aspx
+Historical manager assignments: https://baseballchart.kr/managers
+Coverage is stated in the application; the full 1982–2008 coaching staff archive is incomplete.
