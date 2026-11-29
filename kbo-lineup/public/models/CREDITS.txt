@@ -1,0 +1,6 @@
+Human head mesh derived from the MakeHuman hm08 base mesh.
+Source: https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+Assets license: CC0 1.0 Universal, explicitly released September 2020.
+License statement: https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md
+Original copyright holders at release: Data Collection AB; Joel Palmius; Jonas Hauquier.
+Only a head subset is distributed. Baseball uniform meshes, rig and animations are original additions.

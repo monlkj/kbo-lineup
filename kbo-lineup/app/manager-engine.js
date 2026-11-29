@@ -108,12 +108,12 @@ const teamCache=new WeakMap();
 export function buildTeam(name,catalog,day=0){
  let cached=teamCache.get(catalog);
  if(!cached){cached={};teamCache.set(catalog,cached);}
- if(cached[name]){const x=cached[name];return {name,batters:x.selected,starter:x.ps[day%5],relief:x.ps.slice(5,11)};}
+ if(cached[name]){const x=cached[name];return {name,batters:x.selected,fieldPositions:Object.fromEntries(BAT_POS.filter(p=>p!=='DH').map((p,i)=>[p,x.selected[BAT_POS.indexOf(p)].uniqueId])),starter:x.ps[day%5],relief:x.ps.slice(5,11)};}
  const selected=[],used=new Set();
  const available=catalog.filter(c=>!c.legendKind);const pool=[...available.filter(c=>c.team===name),...available].sort((a,b)=>(a.team===name?0:1)-(b.team===name?0:1)||overall(b)-overall(a));
  for(const pos of BAT_POS){const c=pool.find(c=>!used.has(c.playerId)&&eligible(c,pos));if(!c)throw new Error('해당 포지션의 검증된 선수가 부족합니다: '+pos);used.add(c.playerId);selected.push({...c,uniqueId:`AI-${name}-${c.id}`});}
  const ps=pool.filter(c=>c.pos==='P'&&!used.has(c.playerId)).filter((c,i,arr)=>arr.findIndex(p=>p.playerId===c.playerId)===i).slice(0,11).map(c=>({...c,uniqueId:`AI-${name}-${c.id}`}));
- cached[name]={selected,ps};return {name,batters:selected,starter:ps[day%5],relief:ps.slice(5,11)};
+ cached[name]={selected,ps};return {name,batters:selected,fieldPositions:Object.fromEntries(BAT_POS.filter(p=>p!=='DH').map(p=>[p,selected[BAT_POS.indexOf(p)].uniqueId])),starter:ps[day%5],relief:ps.slice(5,11)};
 }
 function addStats(target,source){for(const [id,s] of Object.entries(source)){if(!target[id])target[id]={...s};else for(const [k,v] of Object.entries(s))if(typeof v==='number'&&k!=='playerId')target[id][k]=(target[id][k]||0)+v;}}
 export function simulateDay(season,userTeam,catalog,rng=Math.random,playedResult=null){
