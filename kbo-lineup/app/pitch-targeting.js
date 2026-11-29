@@ -1,0 +1,2 @@
+// Locations are expressed on the plate plane; screen-left is the pitcher's left.
+export const PITCH_LOCATIONS=Array.from({length:25},(_,i)=>{const row=Math.floor(i/5),column=i%5,x=Number((.6-column*.3).toFixed(2)),y=Number((1.95-row*.4).toFixed(2));return {id:i,x,y,strike:row>0&&row<4&&column>0&&column<4,label:`${['최상단','높은','가운데','낮은','최하단'][row]} ${['왼쪽 바깥','왼쪽','중앙','오른쪽','오른쪽 바깥'][column]} ${row===0||row===4||column===0||column===4?'볼 코스':'스트라이크 코스'}`};});

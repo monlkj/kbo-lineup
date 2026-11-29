@@ -1,7 +1,7 @@
 "use client";
 
     import { useState, useEffect, useMemo } from "react";
-import {teamPackPool} from './pack-rules.js';
+import {teamPackPool,YEAR_PACK,yearPackPool,packYears} from './pack-rules.js';
 import CoachPortrait from './coach-portrait.jsx';
 import LegendCustomizer from './legend-customizer.jsx';
 import {LEGEND_CHANGES,restoreLegendAppearance} from './legend-customization.js';
@@ -74,6 +74,8 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
       const [lotteryResult,setLotteryResult] = useState(null);
       const [coachResults,setCoachResults]=useState([]);
 
+      const [yearSelectModal,setYearSelectModal]=useState(null);
+      const [selectedPackYear,setSelectedPackYear]=useState('');
       const [teamSelectModal, setTeamSelectModal] = useState({ isOpen: false, item: null, count: 1 });
       const [settingsModal, setSettingsModal] = useState(false);
       const [packResultMulti, setPackResultMulti] = useState([]);
@@ -185,7 +187,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
           setCurrency(result.currency);setInventory(result.inventory);setMailbox([]);showToast('우편 수령 완료! 포인트 복권은 보관함에서 사용하세요.');
       };
 
-      const openPack = (item, targetTeam = null, count = 1) => {
+      const openPack = (item, targetTeam = null, count = 1, targetYear = null) => {
           if(manager.pendingSkillChange||manager.pendingCombination)return;
           const requested=Math.min(count,inventory.filter(i=>i.packId===item.packId).length);
           count=acquisitionCount(myPlayers.length,rosterLimit,requested);
@@ -194,6 +196,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
           const packFilteredDB = FULL_DATABASE.filter(p => !p.legendKind&&p.grade !== 'SIGNATURE');
 
           switch(item.packId) {
+              case YEAR_PACK.id: pool = yearPackPool(packFilteredDB,targetYear); break;
               case 'award_only': pool = packFilteredDB.filter(p=>p.awards.length>0); break;
               case 'high_friendship': pool = packFilteredDB.filter(p => ['RARE', 'SPECIAL', 'HERO'].includes(p.grade)); break;
               case 'normal_all': pool = packFilteredDB.filter(p => ['NORMAL', 'RARE', 'SPECIAL'].includes(p.grade)); break;
@@ -308,7 +311,8 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
           setIsModalOpen(false);setLotteryResult(result);return;
         }
         const item={id:grp.ids[0],packId:grp.packId};
-        if(['team','premium_team'].includes(grp.packId))setTeamSelectModal({isOpen:true,item,count:amount});
+        if(grp.packId===YEAR_PACK.id){setSelectedPackYear('');setYearSelectModal({item,count:amount});}
+        else if(['team','premium_team'].includes(grp.packId))setTeamSelectModal({isOpen:true,item,count:amount});
         else {setIsModalOpen(false);openPack(item,null,amount);}
       };
       const leagueState=()=>({players:myPlayers,currency,inventory,mailbox,manager,lineup});
@@ -541,7 +545,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                               <p className="text-sm text-yellow-200">스타는 출석·우승 보상으로 획득합니다.</p>
                           </div>
 
-                          <section className="star-shop">{Object.entries(LEGEND_CHANGES).map(([id,r])=><button key={id} className="com2us-button" onClick={()=>buyPack(id,r.name,r.stars,'star')}>{r.name} · {r.stars.toLocaleString()} S</button>)}<button className="com2us-button" onClick={()=>changeMenu('LEGEND_CUSTOM')}>레전드 사진·팀 변경 ↗</button><button className="com2us-button" onClick={()=>buyPack(LEGEND_SELECT_SCOUT.id,LEGEND_SELECT_SCOUT.name,LEGEND_SELECT_SCOUT.stars,'star')}>레전드 선수 지정 스카우트권 · {LEGEND_SELECT_SCOUT.stars.toLocaleString()} S</button><button className="com2us-button" onClick={()=>buyPack(PLATINUM_GUARANTEE.id,PLATINUM_GUARANTEE.name,PLATINUM_GUARANTEE.stars,'star')}>플래티넘 고유능력 확정권 · 300 S</button>{Object.entries(GRADE_TICKETS).map(([id,r])=><button key={id} className="com2us-button" onClick={()=>buyPack(id,r.name,r.stars,'star')}>{r.name} · {r.stars.toLocaleString()} S</button>)}<button className="com2us-button" onClick={()=>buyPack(ERA_COACH_VOUCHER,'연대 코치 재료권',ERA_COACH_PRICE,'star')}>연대 코치 재료권 · {ERA_COACH_PRICE} S</button><button className="com2us-button" onClick={()=>buyPack('transcend_ticket','초월돌파권',1000,'star')}>초월돌파권 · 1,000 S</button><button className="com2us-button" onClick={()=>buyPack('limit_break_ticket','한계돌파권',500,'star')}>한계돌파권 · 500 S</button><button className="com2us-button" onClick={()=>buyPack('legend_scout_ticket','레전드 스카우트권',20000,'star')}>레전드 스카우트권 · 20,000 S</button><button className="com2us-button" onClick={()=>buyPack('coach_pack','코치팩',50000,'point')}>코치팩 · 50,000 P</button><h3>★ 스타 상점 · 보유 {currency.stars.toLocaleString()} S</h3><div className="star-shop-grid"><button onClick={()=>buyPack('premium_team','스타 구단선택팩',1000,'star')}>구단선택팩 · 스페셜~플래티넘 · 1,000 S</button><button onClick={()=>buyPack('award_only','스타 수상자 전용팩',800,'star')}>수상자 전용팩 · 800 S</button><button onClick={()=>buyPack('premium_skill_ticket','고급 스킬변경권',500,'star')}>고급 스킬변경권 · 500 S</button><button onClick={()=>buyPack('select_skill_ticket','스킬 선택변경권',700,'star')}>스킬 선택변경권 · 700 S</button><button onClick={()=>buyPack('protect_skill_ticket','스킬 보호변경권',700,'star')}>스킬 보호변경권 · 700 S</button><button onClick={expandRoster} disabled={rosterLimit>=ROSTER_MAX}>선수 보유함 +20칸 · 500 S</button><button onClick={()=>changeMenu('SIGNATURE_AWAKEN')}>시그니처 각성 ↗</button><button onClick={()=>changeMenu('LEGEND_SCOUT')}>레전드 후보 탐색 ↗</button></div></section>
+                          <section className="star-shop"><button className="com2us-button" onClick={()=>buyPack(YEAR_PACK.id,YEAR_PACK.name,YEAR_PACK.stars,'star')}>{YEAR_PACK.name} · 스페셜~플래티넘 · {YEAR_PACK.stars} S</button>{Object.entries(LEGEND_CHANGES).map(([id,r])=><button key={id} className="com2us-button" onClick={()=>buyPack(id,r.name,r.stars,'star')}>{r.name} · {r.stars.toLocaleString()} S</button>)}<button className="com2us-button" onClick={()=>changeMenu('LEGEND_CUSTOM')}>레전드 사진·팀 변경 ↗</button><button className="com2us-button" onClick={()=>buyPack(LEGEND_SELECT_SCOUT.id,LEGEND_SELECT_SCOUT.name,LEGEND_SELECT_SCOUT.stars,'star')}>레전드 선수 지정 스카우트권 · {LEGEND_SELECT_SCOUT.stars.toLocaleString()} S</button><button className="com2us-button" onClick={()=>buyPack(PLATINUM_GUARANTEE.id,PLATINUM_GUARANTEE.name,PLATINUM_GUARANTEE.stars,'star')}>플래티넘 고유능력 확정권 · 300 S</button>{Object.entries(GRADE_TICKETS).map(([id,r])=><button key={id} className="com2us-button" onClick={()=>buyPack(id,r.name,r.stars,'star')}>{r.name} · {r.stars.toLocaleString()} S</button>)}<button className="com2us-button" onClick={()=>buyPack(ERA_COACH_VOUCHER,'연대 코치 재료권',ERA_COACH_PRICE,'star')}>연대 코치 재료권 · {ERA_COACH_PRICE} S</button><button className="com2us-button" onClick={()=>buyPack('transcend_ticket','초월돌파권',1000,'star')}>초월돌파권 · 1,000 S</button><button className="com2us-button" onClick={()=>buyPack('limit_break_ticket','한계돌파권',500,'star')}>한계돌파권 · 500 S</button><button className="com2us-button" onClick={()=>buyPack('legend_scout_ticket','레전드 스카우트권',20000,'star')}>레전드 스카우트권 · 20,000 S</button><button className="com2us-button" onClick={()=>buyPack('coach_pack','코치팩',50000,'point')}>코치팩 · 50,000 P</button><h3>★ 스타 상점 · 보유 {currency.stars.toLocaleString()} S</h3><div className="star-shop-grid"><button onClick={()=>buyPack('premium_team','스타 구단선택팩',1000,'star')}>구단선택팩 · 스페셜~플래티넘 · 1,000 S</button><button onClick={()=>buyPack('award_only','스타 수상자 전용팩',800,'star')}>수상자 전용팩 · 800 S</button><button onClick={()=>buyPack('premium_skill_ticket','고급 스킬변경권',500,'star')}>고급 스킬변경권 · 500 S</button><button onClick={()=>buyPack('select_skill_ticket','스킬 선택변경권',700,'star')}>스킬 선택변경권 · 700 S</button><button onClick={()=>buyPack('protect_skill_ticket','스킬 보호변경권',700,'star')}>스킬 보호변경권 · 700 S</button><button onClick={expandRoster} disabled={rosterLimit>=ROSTER_MAX}>선수 보유함 +20칸 · 500 S</button><button onClick={()=>changeMenu('SIGNATURE_AWAKEN')}>시그니처 각성 ↗</button><button onClick={()=>changeMenu('LEGEND_SCOUT')}>레전드 후보 탐색 ↗</button></div></section>
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                               <button onClick={()=>buyPack('award_only','수상자 전용팩',25000,'point')} className="com2us-button p-4 font-black text-lg rounded">수상자 전용팩<br/><small>검증된 골글 · MVP · 올스타 · 최대 플래티넘 · 25,000 P</small></button>
                               <button onClick={()=>buyPack('normal_all', '일반 선수팩', 3000, 'point')} className="bg-gray-800 border border-gray-600 p-4 font-black text-lg hover:bg-gray-700 rounded shadow-lg text-white">일반 선수팩<br/><span className="text-sm text-blue-300">3,000 P</span></button>
@@ -580,6 +584,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                   </div>
               )}
 
+              {yearSelectModal&&<div className="manager-overlay year-pack-overlay"><section className="manager-dialog year-pack-dialog" role="dialog" aria-modal="true" aria-label="단일연도 선택팩 연도 선택"><h2>단일연도 선택팩 · {yearSelectModal.count}개</h2><p>선택한 연도의 스페셜~플래티넘 선수만 등장합니다. 여러 팩은 같은 연도로 개봉하며, 보유함의 빈자리만큼 지급합니다.</p><label>선택 연도<select aria-label="선수팩 선택 연도" value={selectedPackYear} onChange={e=>setSelectedPackYear(e.target.value)}><option value="">연도를 선택하세요</option>{packYears(FULL_DATABASE).map(y=><option key={y} value={y}>{y}년</option>)}</select></label>{selectedPackYear&&<p>해당 연도 후보 {yearPackPool(FULL_DATABASE,selectedPackYear).length}개 시즌 카드 · 구단 무작위</p>}<div><button autoFocus onClick={()=>setYearSelectModal(null)}>취소</button><button className="com2us-button" disabled={!selectedPackYear} onClick={()=>{openPack(yearSelectModal.item,null,yearSelectModal.count,Number(selectedPackYear));setYearSelectModal(null);setIsModalOpen(false);}}>선택 연도로 개봉</button></div></section></div>}
               {teamSelectModal.isOpen && (
                   <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4">
                       <div className="com2us-panel p-6 w-full max-w-lg text-center rounded-xl">

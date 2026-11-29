@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {yearPackPool,packYears} from '../app/pack-rules.js';
+test('year packs honor the exact season and advertised grade range without year-free legends',()=>{const cards=[...['NORMAL','RARE','SPECIAL','HERO','PLATINUM','SIGNATURE','LEGEND'].map(grade=>({year:2015,grade})),{year:2015,grade:'PLATINUM',legendKind:'CLASSIC'},{year:2025,grade:'HERO'}];assert.deepEqual(yearPackPool(cards,'2015').map(c=>c.grade),['SPECIAL','HERO','PLATINUM']);assert.deepEqual(packYears(cards),[2025,2015]);for(const y of ['',null,'not a year',2015.5,1981])assert.deepEqual(yearPackPool(cards,y),[]);});
