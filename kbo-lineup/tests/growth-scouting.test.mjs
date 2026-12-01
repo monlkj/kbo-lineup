@@ -47,7 +47,10 @@ test('scout odds split LG and Doosan Jamsil and aliases; full queues and insuffi
 function filled(){let s=prepareLegend(state(),LEGEND_CATALOG.find(c=>c.team==='삼성'),db),id=Object.keys(s.manager.scouting.books)[0];for(let i=0;i<12;i++){const req=s.manager.scouting.books[id].requirements[i];let value;if(req.kind==='COACH'){const item={id:crypto.randomUUID(),packId:'coach_material',coachId:req.coachId};s.manager.coachCards=[...(s.manager.coachCards||[]),item];value='coach:'+item.id;}else{const base=db.find(c=>matchesLegend({...c,grade:'PLATINUM',...(req.kind==='NATIONAL'?{cardType:'NATIONAL'}:{})},req));assert.ok(base,JSON.stringify(req));const c=card(base);if(req.kind==='NATIONAL')c.cardType='NATIONAL';s.players.push(c);value=c.uniqueId;}s=registerMaterial(s,id,i,value);}return {s,id};}
 test('all12 preregister before finding candidate; irreversible, protected across all books, final recruitment consumes exactly12 without permit',()=>{
  let {s,id}=filled(),book=s.manager.scouting.books[id],before=structuredClone(s);assert.equal(book.pledges.filter(Boolean).length,12);assert.throws(()=>recruitScout(s,id),/대기/);assert.throws(()=>registerMaterial(s,id,0,null),/취소/);assert.throws(()=>registerMaterial(s,id,0,book.pledges[1]),/취소/);assert.deepEqual(s,before);
- for(const uid of book.pledges.slice(0,10))assert.ok(protectedIds({},s.manager).has(uid));const uid=book.pledges[0],c=s.players.find(c=>c.uniqueId===uid);if(c.pos==='P')assert.throws(()=>placePitcher(s,{kind:'starters',index:0},uid),/등록/);else assert.throws(()=>placeBatter(s,0,uid),/등록/);
+ assert.equal(s.players.length,0);
+ assert.deepEqual(Object.values(book.consumedPlayers),book.pledges.slice(0,10));
+ s=migrateScouting(s);
+ assert.equal(s.manager.scouting.books[id].pledges.filter(Boolean).length,12);
  s.manager.scouting.queue.push({id:'candidate',card:playableCard(book.target,'LEGEND')});const r=recruitScout(s,id);assert.equal(r.card.grade,'LEGEND');assert.equal(r.state.players.length,1);assert.equal(r.state.manager.coachCards.length,0);assert.equal(r.state.manager.scouting.queue.length,0);assert.equal(r.state.currency.points,s.currency.points-1e6);assert.equal(r.state.inventory.length,0);assert.throws(()=>recruitScout(r.state,id),/대기/);
 });
 test('legacy scout candidate, pledges, permits and pending mail migrate without loss, once',()=>{
