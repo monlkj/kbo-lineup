@@ -1,4 +1,4 @@
-import {legendCandidates} from './legend-registry.js';
+import {legendCandidates,deckFranchise} from './legend-registry.js';
 import {BAT_POS,eligible,overall,makeCard} from './manager-engine.js';
 
 export const SKILL_DB = {
@@ -60,7 +60,7 @@ export function scoutPool(database,grade,team=''){
  return grade==='LEGEND'?legendCandidates(team):database.filter(c=>!c.legendKind&&(!team||c.team===team)&&['PLATINUM','SIGNATURE','LEGEND'].includes(c.grade));
 }
 export function createStarterSquad(team,database){
- const family=({'해태':'KIA','SK':'SSG','OB':'두산','빙그레':'한화','현대':'키움'})[team]||team;
+ const family=deckFranchise(team);
  const pool=database.filter(c=>!c.legendKind).sort((a,b)=>((a.team===team?0:a.team===family?1:2)-(b.team===team?0:b.team===family?1:2))||overall(b)-overall(a));
  const used=new Set(),slots={};
  const positions=BAT_POS.filter(p=>p!=='DH').sort((a,b)=>pool.filter(c=>c.team===team&&c.pos!=='P'&&eligible(c,a)).length-pool.filter(c=>c.team===team&&c.pos!=='P'&&eligible(c,b)).length);

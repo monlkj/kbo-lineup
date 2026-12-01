@@ -1,3 +1,4 @@
+import {deckFranchise} from './legend-registry.js';
 import {battingBench} from './batting-bench.js';
 import {normalizePitchingStaff} from './pitching-rules.js';
 import {newSeason,BAT_POS,deckBonus,lineupError,simulateDay,advancePlayers} from './manager-engine.js';
@@ -15,7 +16,7 @@ export const LEAGUE_GOALS=[
  {id:'wins90',name:'시즌 90승 도전',key:'wins',goal:90,tokens:40,stars:150,items:[['limit_break_ticket','한계돌파권',2],['signature_wild_material','시그니처 만능 재료',1]]}
 ];
 const packMail=(title,packId,amount)=>({id:crypto.randomUUID(),title,type:'PACK',packId,amount});
-export function leagueClub(team){return ({해태:'KIA',SK:'SSG',OB:'두산',빙그레:'한화',현대:'키움'}[team]||team);}
+export const leagueClub=deckFranchise;
 export function campaignStats(season,team,ids=[]){
  const own=new Set(ids),record=season.standings?.[team]||{};const old=season.campaign||{};
  return {homeRuns:Object.entries(season.batters||{}).filter(([id])=>own.has(id)).reduce((n,[,v])=>n+(v.hr||0),0),strikeouts:Object.entries(season.pitchers||{}).filter(([id])=>own.has(id)).reduce((n,[,v])=>n+(v.so||0),0),streak:0,bestStreak:0,...old,games:season.day||0,wins:record.w||0};

@@ -1,11 +1,11 @@
-import {refreshLegendPositions,legendCandidates} from './legend-registry.js';
+import {refreshLegendPositions,legendCandidates,deckFranchise} from './legend-registry.js';
 import {migrateLegendRecipe,legendRecipe,matchesLegend,matchesCoach,CLASSIC} from './classic-progression.js';
 import {playableCard,protectedIds,capacity} from './club-rules.js';
 import {ownedCoaches,coachAssigned} from './coaching.js';
 export const LEGEND_SELECT_SCOUT={id:'legend_select_scout_ticket',name:'레전드 선수 지정 스카우트권',stars:50000};
 export const SCOUT_CONFIG={legendTicketStars:20000,normalPoints:3000,advancedStars:100,slotStars:500,maxSlots:12,homeChance:.45};
 export const VENUES=[['삼성','대구'],['LG','LG 잠실'],['두산','두산 잠실'],['KIA','광주'],['키움','고척'],['롯데','사직'],['SSG','인천'],['한화','대전'],['KT','수원'],['NC','창원']];
-export const venueTeam=t=>({해태:'KIA',MBC:'LG',OB:'두산',SK:'SSG',빙그레:'한화',넥센:'키움',우리:'키움',히어로즈:'키움'}[t]||t);
+export const venueTeam=deckFranchise;
 const busy=s=>{if(s.manager.pendingSkillChange||s.manager.pendingCombination)throw Error('진행 중인 결과 선택을 먼저 완료해주세요.');};
 const pick=(a,rng)=>{if(!a.length)throw Error('선택한 장소의 후보가 없습니다.');return a[Math.min(a.length-1,Math.floor(rng()*a.length))];};
 export function migrateScouting(state,database){if(database&&state.manager?.legendScout?.target&&state.manager.legendScout.requirements?.length!==12)state=migrateLegendRecipe(state,database);const manager=state.manager||{};let scouting=manager.scouting||{version:2,capacity:1,queue:[],books:{}};const old=manager.legendScout;
