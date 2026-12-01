@@ -4,12 +4,12 @@ import {newSeason,BAT_POS,deckBonus,lineupError,simulateDay,advancePlayers} from
 import {leagueMail,championMail,lotteryMail,starMail} from './reward-rules.js';
 export const LEAGUE_SHOP=[{id:'premium_skill_ticket',name:'고급 스킬변경권',cost:15},{id:'limit_break_ticket',name:'한계돌파권',cost:35},{id:'signature_contract',name:'시그니처 각성 계약서',cost:80},{id:'signature_wild_material',name:'시그니처 만능 재료',cost:40}];
 export const LEAGUE_GOALS=[
- {id:'games20',name:'첫 20경기 완주',key:'games',goal:20,tokens:10,items:[['premium_team','구단선택팩',1]],lotteries:10},
- {id:'wins10',name:'시즌 10승',key:'wins',goal:10,tokens:10,items:[['premium_skill_ticket','고급 스킬변경권',2]],lotteries:5},
+ {id:'games20',name:'첫 20경기 완주',key:'games',goal:20,tokens:10,stars:50,items:[['premium_team','구단선택팩',1]],lotteries:10},
+ {id:'wins10',name:'시즌 10승',key:'wins',goal:10,tokens:10,stars:30,items:[['premium_skill_ticket','고급 스킬변경권',2]],lotteries:5},
  {id:'hr10',name:'팀 홈런 10개',key:'homeRuns',goal:10,tokens:5,items:[['award_only','수상자 전용팩',1]],lotteries:5},
  {id:'so100',name:'팀 탈삼진 100개',key:'strikeouts',goal:100,tokens:10,items:[['premium_skill_ticket','고급 스킬변경권',2]]},
- {id:'games60',name:'60경기 완주',key:'games',goal:60,tokens:20,items:[['limit_break_ticket','한계돌파권',1],['premium_skill_ticket','고급 스킬변경권',3]]},
- {id:'wins30',name:'시즌 30승',key:'wins',goal:30,tokens:15,items:[['select_skill_ticket','스킬 선택변경권',1],['protect_skill_ticket','스킬 보호변경권',1]]},
+ {id:'games60',name:'60경기 완주',key:'games',goal:60,tokens:20,stars:100,items:[['limit_break_ticket','한계돌파권',1],['premium_skill_ticket','고급 스킬변경권',3]]},
+ {id:'wins30',name:'시즌 30승',key:'wins',goal:30,tokens:15,stars:75,items:[['select_skill_ticket','스킬 선택변경권',1],['protect_skill_ticket','스킬 보호변경권',1]]},
  {id:'wins60',name:'시즌 60승',key:'wins',goal:60,tokens:25,stars:100,items:[['premium_team','구단선택팩',3],['premium_skill_ticket','고급 스킬변경권',5]]},
  {id:'games144',name:'정규시즌 144경기 완주',key:'games',goal:144,tokens:50,stars:200,items:[['signature_contract','시그니처 각성 계약서',1],['premium_skill_ticket','고급 스킬변경권',10]]},
  {id:'wins90',name:'시즌 90승 도전',key:'wins',goal:90,tokens:40,stars:150,items:[['limit_break_ticket','한계돌파권',2],['signature_wild_material','시그니처 만능 재료',1]]}
@@ -30,7 +30,8 @@ export function recordLeagueGame(state,next,result,team){
  const base=campaignStats(previous,team,state.players.map(c=>c.uniqueId)),ids=new Set(state.players.map(c=>c.uniqueId));
  const streak=outcome==='WIN'?base.streak+1:0,tokens=outcome==='WIN'?3:outcome==='DRAW'?2:1;
  const season={...next,campaign:{...base,games:day,wins:next.standings[team].w,streak,bestStreak:Math.max(base.bestStreak,streak),homeRuns:base.homeRuns+Object.entries(result.batters).filter(([id])=>ids.has(id)).reduce((n,[,s])=>n+(s.hr||0),0),strikeouts:base.strikeouts+Object.entries(result.pitchers).filter(([id])=>ids.has(id)).reduce((n,[,s])=>n+(s.so||0),0)}};
- const mail=leagueMail(outcome);if(streak>0&&streak%3===0)mail.push(packMail(`${year} ${streak}연승 보너스 · 고급 스변`,'premium_skill_ticket',1));
+ const mail=leagueMail(outcome);
+ if(streak>0&&streak%3===0)mail.push(packMail(`${year} ${streak}연승 보너스 · 고급 스변`,'premium_skill_ticket',1),starMail(`${year} ${streak}연승 보너스 · 스타`,15));
  return {...state,manager:{...state.manager,season,lastLeagueReward:key,leagueTokens:(state.manager.leagueTokens||0)+tokens},mailbox:[...mail,...state.mailbox],summary:{outcome,tokens,streak}};
 }
 export function finishLeagueSeason(state,season,team){

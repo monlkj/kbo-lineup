@@ -4,7 +4,8 @@ export function lotteryMail(title,count){return {id:crypto.randomUUID(),title,ty
 export function starMail(title,count){return {id:crypto.randomUUID(),title,type:'STAR',amount:count};}
 export function startingMail(){return [{id:crypto.randomUUID(),title:'창단 선물: 구단선택팩',type:'PACK',packId:'premium_team',amount:3},lotteryMail('창단 포인트 복권',REWARDS.starterLotteries),starMail('창단 지원 스타',REWARDS.starterStars)];}
 export function dailyMail(){return [lotteryMail('일일 출석 포인트 복권',REWARDS.dailyLotteries),starMail('일일 출석 스타',REWARDS.dailyStars)];}
-export function leagueMail(result){const names={WIN:'승리',DRAW:'무승부',LOSS:'경기 참여'};const amount=result==='WIN'?REWARDS.winLotteries:result==='DRAW'?REWARDS.drawLotteries:REWARDS.lossLotteries;return [lotteryMail(`리그 ${names[result]||'경기'} 보상 · 포인트 복권`,amount)];}
+export const LEAGUE_GAME_STARS={WIN:5,DRAW:3,LOSS:2};
+export function leagueMail(result){const names={WIN:'승리',DRAW:'무승부',LOSS:'경기 참여'};const amount=result==='WIN'?REWARDS.winLotteries:result==='DRAW'?REWARDS.drawLotteries:REWARDS.lossLotteries;return [lotteryMail(`리그 ${names[result]||'경기'} 보상 · 포인트 복권`,amount),starMail(`리그 ${names[result]||'경기'} 보상 · 스타`,LEAGUE_GAME_STARS[result]??LEAGUE_GAME_STARS.LOSS)];}
 export function championMail(year){return [starMail(`${year} 한국시리즈 우승 스타`,REWARDS.championStars),lotteryMail(`${year} 한국시리즈 우승 포인트 복권`,10)];}
 export function normalizeUnclaimedMail(mail){return (mail||[]).flatMap(m=>{
  if(m.title==='창단 지원 스타'&&m.type==='STAR')return [{...m,amount:Math.min(m.amount,REWARDS.starterStars)}];
