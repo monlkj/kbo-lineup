@@ -24,6 +24,7 @@ const catalogMeta={...baseCatalogMeta,uniquePlayers:new Set(catalog.map(c=>c.pla
 import ManagerWorkbench, {PlayerDetail} from './manager-workbench';
 import PlayerCard from './player-card';
 import {skillEffectDescription} from './skill-effects.js';
+import EraExchangeWorkshop from "./era-exchange-workshop.jsx";
 import ProgressionWorkshop, {CombinationResult} from './progression-workshop.jsx';
 import PlayerFilters from './player-filters.jsx';
 import {EMPTY_FILTERS,filterPlayers} from './player-filters.js';
@@ -519,7 +520,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 h-full min-h-[60vh]">
                           <button onClick={() => changeMenu('LINEUP')} className="com2us-panel aspect-video flex flex-col items-center justify-center shadow-lg hover:-translate-y-1 rounded-lg"><h2 className="text-3xl font-black text-white">라인업 관리</h2></button>
                           <button onClick={()=>changeMenu('ROSTER')} className="com2us-panel aspect-video flex flex-col items-center justify-center rounded-lg"><h2 className="text-3xl font-black text-yellow-200">선수 보유함 · 확장/방출</h2><p>{myPlayers.length} / {rosterLimit}명</p></button>
-                          <button onClick={()=>changeMenu('GRADE_UP')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-yellow-300">등급상승</h2><p>하급 · 중급 · 일반 등상권</p></button><button onClick={()=>changeMenu('ERA_SIGNATURE')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-amber-300">연대 시그니처 각성</h2><p>같은 연대 시그 5장 + 코치 5칸</p></button><button onClick={() => changeMenu('TRAIN')} className="com2us-panel aspect-video flex flex-col items-center justify-center shadow-lg hover:-translate-y-1 rounded-lg"><h2 className="text-3xl font-black text-green-400">선수 강화</h2></button>
+                          <button onClick={()=>changeMenu('GRADE_UP')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-yellow-300">등급상승</h2><p>하급 · 중급 · 일반 등상권</p></button><button onClick={()=>changeMenu('ERA_EXCHANGE')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-amber-300">연대 시그니처 교환소</h2><p>카드 1장 → 20,000스타</p></button><button onClick={()=>changeMenu('ERA_SIGNATURE')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-amber-300">연대 시그니처 각성</h2><p>같은 연대 시그 5장 + 코치 5칸</p></button><button onClick={() => changeMenu('TRAIN')} className="com2us-panel aspect-video flex flex-col items-center justify-center shadow-lg hover:-translate-y-1 rounded-lg"><h2 className="text-3xl font-black text-green-400">선수 강화</h2></button>
                           <button onClick={() => changeMenu('TRANSCEND')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-purple-300">초월돌파</h2><p>초월돌파권 · 레벨 상한 20 → 30</p></button>
                           <button onClick={() => changeMenu('LIMIT')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-amber-300">한계돌파</h2><p>같은 카드 또는 돌파권 · 레벨 상한 10 → 20</p></button>
                           <button onClick={() => changeMenu('COMBINE')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-orange-300">선수 조합</h2><p>3~5장 조합 · 7장 뒤집기</p></button>
@@ -535,6 +536,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                   {currentMenu === 'LEGEND_CUSTOM' && <LegendCustomizer state={progressionState} database={FULL_DATABASE} onCommit={commitProgression} showToast={showToast}/>}
                   {currentMenu === 'COACHES' && <LineupControls initialTab="COACH" state={progressionState} onCommit={commitProgression} showToast={showToast}/>}
                   {currentMenu === 'ROSTER' && <RosterManagement state={progressionState} onCommit={commitProgression} showToast={showToast} onExpand={expandRoster} rosterLimit={rosterLimit}/>}
+                  {currentMenu==='ERA_EXCHANGE'&&<EraExchangeWorkshop state={progressionState} onCommit={commitProgression} showToast={showToast}/>}
                   {['GRADE_UP','ERA_SIGNATURE','TRAIN','LIMIT','TRANSCEND','COMBINE','LEGEND_SCOUT','SIGNATURE_AWAKEN'].includes(currentMenu) && <ProgressionWorkshop key={`${currentMenu}-${manager.requestedLegendId||''}`} mode={currentMenu} state={progressionState} database={FULL_DATABASE} onCommit={commitProgression} onNavigate={changeMenu} onGradeTarget={(id,kind,legendId)=>{setManager(m=>({...m,requestedGradeTarget:{id,kind},requestedGradeTicket:undefined,requestedLegendId:legendId}));changeMenu('GRADE_UP');}} onResult={card=>setPackResultMulti([card])} showToast={showToast}/>}
                   {currentMenu === 'SKILL' && renderSkillScreen()}
 
