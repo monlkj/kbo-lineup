@@ -18,7 +18,7 @@ const leagueShopGroups = {
   ['coach_team_pack',SELECT_COACH_PACKS.coach_team_pack.name,150],
   ['coach_year_pack',SELECT_COACH_PACKS.coach_year_pack.name,150],
   ['coach_team_year_pack',SELECT_COACH_PACKS.coach_team_year_pack.name,350],
-  ['era_coach_material','연대 코치 재료권',400],
+  ['era_coach_material','연대 코치 재료권',900],
  ],
  '성장·각성': [
   ['low_grade_up','하급 등급상승권',100],
@@ -40,8 +40,8 @@ const leagueShopGroups = {
   ['legend_photo_ticket','레전드 사진 변경권',250],
   ['legend_team_ticket','레전드 팀 변경권',650],
   ['legend_wild_material','레전드 만능 재료',850],
-  ['legend_scout_ticket','레전드 스카우트권',2200],
-  ['legend_select_scout_ticket','레전드 선수 지정 스카우트권',3800],
+  ['legend_scout_ticket','레전드 스카우트권',3500],
+  ['legend_select_scout_ticket','레전드 선수 지정 스카우트권',4000],
  ],
 };
 
