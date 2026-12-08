@@ -25,11 +25,26 @@ export function assignCoach(state,slot,id){
  for(const [position,uid] of Object.entries(state.manager.coaches||{})){if(position===slot||!uid)continue;const other=cards.find(i=>i.id===uid);if(uid===id||other?.coachId===item.coachId||sameCoach(COACH_CATALOG.find(c=>c.id===other?.coachId),coach))throw Error('동일 코치는 한 보직에만 편성할 수 있습니다.');}
  return migrateCoachStorage({...state,manager:{...state.manager,coaches:{...state.manager.coaches,[slot]:id}}});
 }
-export function openCoachPacks(state,requested,rng=Math.random){
+export const SELECT_COACH_PACKS = {
+ coach_team_pack: {name:'구단선택 코치팩', stars:200, team:true},
+ coach_year_pack: {name:'연도선택 코치팩', stars:200, year:true},
+ coach_team_year_pack: {name:'구단·연도선택 코치팩', stars:500, team:true, year:true},
+};
+
+export function coachPackPool(team='', year=''){
+ return COACH_CATALOG.filter(c=>!c.aliasOf&&
+  (!team||c.team===team)&&(!year||String(c.year)===String(year))&&
+  Object.keys(COACH_SLOTS).some(slot=>coachFits(c,slot)));
+}
+
+export function openCoachPacks(state,requested,rng=Math.random,{packId="coach_pack",team="",year=""}={}){
  if(state.manager.pendingSkillChange||state.manager.pendingCombination)throw Error('진행 중인 결과 선택을 먼저 완료해주세요.');
  if(!Number.isInteger(requested)||requested<1)throw Error('개봉 수량을 확인해주세요.');
- const packs=state.inventory.filter(i=>i.packId==='coach_pack').slice(0,requested);if(!packs.length)throw Error('보유 코치팩이 없습니다.');
- const pool=COACH_CATALOG.filter(c=>!c.aliasOf&&Object.keys(COACH_SLOTS).some(slot=>coachFits(c,slot)));
+ const rules=SELECT_COACH_PACKS[packId];
+ if(packId!=='coach_pack'&&(!rules||(rules.team&&!team)||(rules.year&&!year)))throw Error('팩에 맞는 구단·연도를 선택하세요.');
+ const packs=state.inventory.filter(i=>i.packId===packId).slice(0,requested);if(!packs.length)throw Error('보유 코치팩이 없습니다.');
+ const pool=coachPackPool(rules?.team?team:'',rules?.year?year:'');
+ if(!pool.length)throw Error('선택한 조건의 코치가 없습니다.');
  const ids=new Set(packs.map(i=>i.id)),coaches=packs.map(()=>{const c=pool[Math.min(pool.length-1,Math.floor(rng()*pool.length))];return {id:crypto.randomUUID(),packId:'coach_material',coachId:c.id,grade:(()=>{const r=rng();return r<.6?'SPECIAL':r<.9?'HERO':'PLATINUM';})(),name:`${c.team} '${String(c.year).slice(-2)} ${c.name} 코치`,source:c.source};});
  const next=migrateCoachStorage(state);return {state:{...next,inventory:next.inventory.filter(i=>!ids.has(i.id)),manager:{...next.manager,coachCards:[...next.manager.coachCards,...coaches]}},coaches};
 }
