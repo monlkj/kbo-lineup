@@ -1,0 +1,52 @@
+.classic-player-card[data-award-theme] {
+  border-color: var(--award-edge);
+  box-shadow: inset 0 0 0 1px var(--award-edge), 0 3px 8px #03080fcc;
+}
+.classic-player-card[data-award-theme="mvp"] {
+  --award-edge: #ffd66f;
+  --award-light: #ffb640;
+  --award-dark: #422038;
+  --award-pattern: radial-gradient(ellipse at 30% 30%, #ffdb6b7a, transparent 70%);
+}
+.classic-player-card[data-award-theme="glove"] {
+  --award-edge: #e6b47e;
+  --award-light: #ffc996;
+  --award-dark: #3a221b;
+  --award-pattern: repeating-linear-gradient(137deg, transparent 0 13%, #ffcf9a31 14% 15%, transparent 16% 22%);
+}
+.classic-player-card[data-award-theme="allstar"] {
+  --award-edge: #82e1cf;
+  --award-light: #8fffe4;
+  --award-dark: #102e48;
+  --award-pattern: repeating-linear-gradient(156deg, transparent 0 12%, #7eead846 13% 15%, transparent 16% 26%);
+}
+.classic-player-card[data-award-theme] .card-team-pattern {
+  background: var(--award-pattern), linear-gradient(140deg, var(--award-light), var(--award-dark) 72%);
+}
+.classic-player-card[data-award-theme] .card-foil {
+  background: var(--award-pattern), linear-gradient(145deg, #ffffff28, transparent 50%);
+}
+.card-award-badges {
+  position: absolute;
+  z-index: 5;
+  left: 5%;
+  bottom: 35%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 62%;
+  pointer-events: none;
+}
+.card-award-badge {
+  padding: 1px 3px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: #101927;
+  color: #ffd66f;
+  font-size: clamp(7px, 7cqw, 12px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+.award-badge-glove { color: #ffc996; }
+.award-badge-allstar { color: #8fffe4; }
+.card-compact .card-award-badges { bottom: 19%; }
