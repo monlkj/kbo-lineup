@@ -27,14 +27,11 @@
   background: var(--award-pattern), linear-gradient(145deg, #ffffff28, transparent 50%);
 }
 .card-award-badges {
-  position: absolute;
-  z-index: 5;
-  left: 5%;
-  bottom: 35%;
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  max-width: 62%;
+  justify-content: center;
+  margin: 0 3% 2%;
   pointer-events: none;
 }
 .card-award-badge {
@@ -49,4 +46,47 @@
 }
 .award-badge-glove { color: #ffc996; }
 .award-badge-allstar { color: #8fffe4; }
-.card-compact .card-award-badges { bottom: 19%; }
+
+.classic-player-card[data-award-theme] .card-photo-window,
+.classic-player-card[data-award-theme].card-compact .card-photo-window {
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  clip-path: none;
+  background: transparent;
+}
+.classic-player-card[data-award-theme] .card-photo-window img {
+  object-position: center top;
+  mask-image: linear-gradient(#000 62%, #000b 78%, transparent 94%);
+}
+.classic-player-card[data-award-theme] .card-frame-ornament {
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+  transform: none;
+  box-shadow: none;
+  background: none;
+}
+.classic-player-card[data-award-theme] .card-grade-wordmark {
+  display: none;
+}
+.classic-player-card[data-award-theme]:not(.card-compact) .card-caption,
+.classic-player-card[data-award-theme].card-compact .card-caption {
+  background: linear-gradient(transparent, var(--award-dark) 24%, #08101b);
+}
+.classic-player-card[data-award-theme] .card-player-name,
+.classic-player-card[data-award-theme] .card-footer {
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+.classic-player-card[data-award-theme] .card-attributes small {
+  color: #d5e0eb;
+}
+.classic-player-card[data-award-theme] .card-attributes b {
+  color: var(--award-edge);
+}
+.classic-player-card[data-award-theme] .card-team-name,
+.classic-player-card[data-award-theme] .card-overall {
+  color: #fff;
+  text-shadow: 1px 1px 2px #000, -1px -1px 2px #000;
+}
