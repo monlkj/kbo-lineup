@@ -3,7 +3,11 @@ import {battingBench} from './batting-bench.js';
 import {normalizePitchingStaff} from './pitching-rules.js';
 import {newSeason,BAT_POS,deckBonus,lineupError,simulateDay,advancePlayers} from './manager-engine.js';
 import {leagueMail,championMail,lotteryMail,starMail} from './reward-rules.js';
-export const LEAGUE_SHOP=[{id:'premium_skill_ticket',name:'고급 스킬변경권',cost:15},{id:'limit_break_ticket',name:'한계돌파권',cost:35},{id:'signature_contract',name:'시그니처 각성 계약서',cost:80},{id:'signature_wild_material',name:'시그니처 만능 재료',cost:40}];
+import {SELECT_COACH_PACKS} from './coaching.js';
+export const LEAGUE_SHOP=[{id:'premium_skill_ticket',name:'고급 스킬변경권',cost:15},{id:'limit_break_ticket',name:'한계돌파권',cost:35},{id:'signature_contract',name:'시그니처 각성 계약서',cost:80},{id:'signature_wild_material',name:'시그니처 만능 재료',cost:40},
+ ...Object.entries({coach_team_pack:20,coach_year_pack:20,coach_team_year_pack:50})
+  .map(([id,cost])=>({id,name:SELECT_COACH_PACKS[id].name,cost})),
+];
 export const LEAGUE_GOALS=[
  {id:'games20',name:'첫 20경기 완주',key:'games',goal:20,tokens:10,stars:50,items:[['premium_team','구단선택팩',1]],lotteries:10},
  {id:'wins10',name:'시즌 10승',key:'wins',goal:10,tokens:10,stars:30,items:[['premium_skill_ticket','고급 스킬변경권',2]],lotteries:5},
