@@ -4,10 +4,50 @@ import {normalizePitchingStaff} from './pitching-rules.js';
 import {newSeason,BAT_POS,deckBonus,lineupError,simulateDay,advancePlayers} from './manager-engine.js';
 import {leagueMail,championMail,lotteryMail,starMail} from './reward-rules.js';
 import {SELECT_COACH_PACKS} from './coaching.js';
-export const LEAGUE_SHOP=[{id:'premium_skill_ticket',name:'고급 스킬변경권',cost:15},{id:'limit_break_ticket',name:'한계돌파권',cost:35},{id:'signature_contract',name:'시그니처 각성 계약서',cost:80},{id:'signature_wild_material',name:'시그니처 만능 재료',cost:40},
- ...Object.entries({coach_team_pack:20,coach_year_pack:20,coach_team_year_pack:50})
-  .map(([id,cost])=>({id,name:SELECT_COACH_PACKS[id].name,cost})),
-];
+const leagueShopGroups = {
+ '선수팩': [
+  ['normal_all','일반 선수팩',30],
+  ['normal_batter','일반 타자팩',50],
+  ['normal_pitcher','일반 투수팩',50],
+  ['premium_team','구단선택팩',200],
+  ['single_year','단일연도 선택팩',240],
+  ['award_only','수상자 전용팩',300],
+ ],
+ '코치팩': [
+  ['coach_pack','코치팩',80],
+  ['coach_team_pack',SELECT_COACH_PACKS.coach_team_pack.name,150],
+  ['coach_year_pack',SELECT_COACH_PACKS.coach_year_pack.name,150],
+  ['coach_team_year_pack',SELECT_COACH_PACKS.coach_team_year_pack.name,350],
+  ['era_coach_material','연대 코치 재료권',400],
+ ],
+ '성장·각성': [
+  ['low_grade_up','하급 등급상승권',100],
+  ['mid_grade_up','중급 등급상승권',220],
+  ['grade_up','등급상승권',500],
+  ['limit_break_ticket','한계돌파권',250],
+  ['transcend_ticket','초월돌파권',750],
+  ['signature_contract','시그니처 각성 계약서',500],
+  ['signature_wild_material','시그니처 만능 재료',350],
+ ],
+ '고유능력': [
+  ['skill_ticket','스킬변경권',100],
+  ['premium_skill_ticket','고급 스킬변경권',180],
+  ['select_skill_ticket','스킬 선택변경권',350],
+  ['protect_skill_ticket','스킬 보호변경권',350],
+  ['platinum_skill_guarantee','플래티넘 고유능력 확정권',500],
+ ],
+ '레전드': [
+  ['legend_photo_ticket','레전드 사진 변경권',250],
+  ['legend_team_ticket','레전드 팀 변경권',650],
+  ['legend_wild_material','레전드 만능 재료',850],
+  ['legend_scout_ticket','레전드 스카우트권',2200],
+  ['legend_select_scout_ticket','레전드 선수 지정 스카우트권',3800],
+ ],
+};
+
+export const LEAGUE_SHOP = Object.entries(leagueShopGroups).flatMap(([category, items])=>
+ items.map(([id,name,cost])=>({id,name,cost,category}))
+);
 export const LEAGUE_GOALS=[
  {id:'games20',name:'첫 20경기 완주',key:'games',goal:20,tokens:10,stars:50,items:[['premium_team','구단선택팩',1]],lotteries:10},
  {id:'wins10',name:'시즌 10승',key:'wins',goal:10,tokens:10,stars:30,items:[['premium_skill_ticket','고급 스킬변경권',2]],lotteries:5},
@@ -55,7 +95,7 @@ export function claimLeagueGoal(state,id,team){
  const mail=(goal.items||[]).map(([p,n,c])=>packMail(`${season.year} ${goal.name} · ${n}`,p,c));if(goal.lotteries)mail.push(lotteryMail(`${season.year} ${goal.name} 포인트 복권`,goal.lotteries));if(goal.stars)mail.push(starMail(`${season.year} ${goal.name} 스타`,goal.stars));
  return {...state,manager:{...state.manager,leagueTokens:(state.manager.leagueTokens||0)+goal.tokens,season:{...season,goalClaims:[...(season.goalClaims||[]),id]}},mailbox:[...mail,...state.mailbox]};
 }
-export function buyLeagueSupply(state,id){const item=LEAGUE_SHOP.find(i=>i.id===id);if(!item)throw Error('리그 상점 상품을 확인해주세요.');if((state.manager.leagueTokens||0)<item.cost)throw Error('리그 코인이 부족합니다. 경기와 시즌 목표로 모을 수 있습니다.');return {...state,manager:{...state.manager,leagueTokens:state.manager.leagueTokens-item.cost},inventory:[...state.inventory,{id:crypto.randomUUID(),packId:item.id,name:item.name}]};}
+export function buyLeagueSupply(state,id){if(state.manager.pendingCombination||state.manager.pendingSkillChange)throw Error('진행 중인 결과 선택을 먼저 완료해주세요.');const item=LEAGUE_SHOP.find(i=>i.id===id);if(!item)throw Error('리그 상점 상품을 확인해주세요.');if((state.manager.leagueTokens||0)<item.cost)throw Error('리그 코인이 부족합니다. 경기와 시즌 목표로 모을 수 있습니다.');return {...state,manager:{...state.manager,leagueTokens:state.manager.leagueTokens-item.cost},inventory:[...state.inventory,{id:crypto.randomUUID(),packId:item.id,name:item.name}]};}
 export function packCardGrade(base){return ['SIGNATURE','LEGEND'].includes(base.grade)?'PLATINUM':base.grade;}
 
 export function compactSeasonArchive(season){
