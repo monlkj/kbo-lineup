@@ -3,12 +3,12 @@ import {playPitchGame} from './pitch-game-engine.js';
 import {playGameFlow,schedule,buildTeam} from './manager-engine.js';
 export const PLAY_MODES={ATTACK:'공격만 플레이',DEFENSE:'수비만 플레이',FULL:'전체 플레이',AUTO:'자동 진행'};
 export function seededRandom(seed){let n=seed>>>0;return ()=>{n+=0x6D2B79F5;let t=n;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
-export function createLiveGame(season,user,catalog,mode='FULL',seed=Math.floor(Math.random()*4294967296),version=2,opponents=null){
+export function createLiveGame(season,user,catalog,mode='FULL',seed=Math.floor(Math.random()*4294967296),version=3,opponents=null){
  if(!PLAY_MODES[mode])throw Error('플레이 방식을 선택하세요.');const playoff=season.day>=144,post=season.postseason;const pair=playoff?(!post?.champion&&post?.match?.includes(user.name)?post.match:null):schedule()[season.day]?.find(p=>p.includes(user.name));if(!pair)throw Error('직접 플레이할 우리 팀 경기가 없습니다. 다른 팀 포스트시즌은 자동으로 진행하세요.');
  if(opponents?.mode==='ACTIVE')throw Error('VS 현역은 명단 준비 중입니다.');const opponent=name=>opponents?.mode==='LEGEND'?buildDreamTeam(name,opponents.catalog||catalog,season.day):buildTeam(name,catalog,season.day);
  const [h,a]=pair;return {opponentMode:opponents?.mode||null,version,fielding:true,year:season.year,day:season.day,postseason:playoff,postGames:post?.games?.length||0,club:user.name,mode,seed,home:h===user.name?user:opponent(h),away:a===user.name?user:opponent(a),actions:[]};
 }
-export function resumeLiveGame(game){const flow=(game.version>=2?playPitchGame:playGameFlow)(game.home,game.away,{club:game.club,rng:seededRandom(game.seed),bonusHome:game.home.bonus||0,bonusAway:game.away.bonus||0});let step=flow.next();for(const action of game.actions){if(step.done)throw Error('이미 끝난 경기입니다.');step=flow.next(action);}return {flow,step};}
+export function resumeLiveGame(game){const flow=(game.version>=2?playPitchGame:playGameFlow)(game.home,game.away,{club:game.club,intimidation:game.version>=3,rng:seededRandom(game.seed),bonusHome:game.home.bonus||0,bonusAway:game.away.bonus||0});let step=flow.next();for(const action of game.actions){if(step.done)throw Error('이미 끝난 경기입니다.');step=flow.next(action);}return {flow,step};}
 export const controlsBatting=(game,view)=>view.offense===game.club;
 export function needsManual(game,view){const attack=controlsBatting(game,view);if(game.version>=2){if(view.phase==='DEFENSE_FLIGHT')return false;if(view.phase==='FIELD')return !view.ball?.homeRun&&view.defense===game.club&&game.fielding!==false&&['FULL','DEFENSE'].includes(game.mode);}return game.mode==='FULL'||game.mode==='ATTACK'&&attack||game.mode==='DEFENSE'&&!attack;}
 
