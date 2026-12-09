@@ -23,9 +23,9 @@ test('Lv1 cap10; successful enhancement distributes exactly five unbounded point
 test('legacy growth migration preserves all old bonuses, XP and skills and is idempotent',()=>{
  const legacy={...db.find(c=>c.pos!=='P'),grade:'PLATINUM',upgrade:17,growth:{power:8},xp:99,skills:[{name:'a'}]};const m=migrateGrowth(legacy);assert.equal(m.level,17);assert.equal(levelLimit(m),18);assert.equal(m.enhancement.power,17);assert.equal(m.growth.power,8);assert.deepEqual(m.skills,legacy.skills);assert.equal(m.xp,99);assert.deepEqual(migrateGrowth(m),m);assert.deepEqual(ratings(m),ratings(legacy));
 });
-test('same season/type/grade limit breaks guarantee cap+2; one transcend ticket plus fourteen same-player cards reach30 without changing level',()=>{
- const c=card(),source=card(),s=state([c,source]);assert.throws(()=>breakthrough({...s,players:[c,{...source,year:Number(c.year)+1}]},c.uniqueId,source.uniqueId),/연도/);assert.throws(()=>breakthrough({...s,lineup:{P:source}},c.uniqueId,source.uniqueId),/편성/);
- let next=breakthrough({...s,players:[c,{...source,id:'legacy-id'}]},c.uniqueId,source.uniqueId).state;assert.equal(next.players.length,1);assert.equal(levelLimit(next.players[0]),12);assert.equal(cardLevel(next.players[0]),1);
+test('same player/type/grade limit breaks guarantee cap+2; one transcend ticket plus fourteen same-player cards reach30 without changing level',()=>{
+ const c=card(),source=card(),s=state([c,source]);assert.throws(()=>breakthrough({...s,players:[c,{...source,playerId:'different-player'}]},c.uniqueId,source.uniqueId),/같은 선수/);assert.throws(()=>breakthrough({...s,lineup:{P:source}},c.uniqueId,source.uniqueId),/편성/);
+ let next=breakthrough({...s,players:[c,{...source,id:'legacy-id',year:Number(c.year)+1,team:'다른 구단'}]},c.uniqueId,source.uniqueId).state;assert.equal(next.players.length,1);assert.equal(levelLimit(next.players[0]),12);assert.equal(cardLevel(next.players[0]),1);
  next.inventory=Array.from({length:4},()=>ticket('limit_break_ticket'));for(let i=0;i<4;i++)next=breakthrough(next,c.uniqueId,null,'ticket').state;assert.equal(levelLimit(next.players[0]),20);assert.throws(()=>breakthrough(next,c.uniqueId,null,'ticket'),/20/);
  next.inventory=[ticket('transcend_ticket')];next=transcend(next,c.uniqueId).state;assert.equal(levelLimit(next.players[0]),22);assert.equal(next.inventory.length,0);for(let n=2;n<=5;n++){const materials=Array.from({length:n},()=>({...card(),playerId:c.playerId,year:c.year+n,grade:n%2?'NORMAL':'LEGEND'}));next.players.push(...materials);next=transcend(next,c.uniqueId,materials.map(c=>c.uniqueId)).state;assert.equal(levelLimit(next.players[0]),20+n*2);assert.equal(cardLevel(next.players[0]),1);assert.equal(next.players.length,1);}assert.throws(()=>transcend(next,c.uniqueId),/20~28/);assert.equal(levelLimit({...next.players[0],transcendBreaks:1,level:22,upgrade:21}),22);
  const bad=state([{...c,limitBreaks:5}]),before=structuredClone(bad);assert.throws(()=>transcend(bad,c.uniqueId),/초월돌파권/);assert.deepEqual(bad,before);
@@ -64,14 +64,14 @@ test('selection excludes just-removed skill and all3 names unique; protect keeps
 
 test('L badges honor preserved recipe books as well as current recipes',async()=>{const {setMaterialDatabase,setMaterialBooks,materialLegends}=await import('../app/legend-materials.js');setMaterialDatabase(db);const c=card(db.find(c=>c.pos!=='P')),target={...LEGEND_CATALOG[0],id:'preserved-legend'};setMaterialBooks({legacy:{target,requirements:[{kind:'PLAYER',cardId:c.id,grade:'PLATINUM'}]}});assert.ok(materialLegends(c).some(t=>t.id===target.id));setMaterialBooks({});assert.ok(!materialLegends(c).some(t=>t.id===target.id));});
 
-test('a legend can use the matching platinum season card for a limit break',()=>{
+test('a legend can use the same player’s platinum card from another season and team for a limit break',()=>{
  const base=db.find(c=>c.id==='70425-2004');
  const target={...card(base,'LEGEND'),id:'LEGEND-70425'};
- const source=card(base,'PLATINUM');
+ const source={...card(base,'PLATINUM'),year:2016,team:'한화'};
  const initial=state([target,source]);
  const result=breakthrough(initial,target.uniqueId,source.uniqueId).state;
  assert.equal(result.players.length,1);
  assert.equal(levelLimit(result.players[0]),12);
- assert.throws(()=>breakthrough(state([target,{...source,year:2005}]),target.uniqueId,source.uniqueId),/연도/);
+ assert.throws(()=>breakthrough(state([target,{...source,playerId:'different-player'}]),target.uniqueId,source.uniqueId),/같은 선수/);
  assert.throws(()=>breakthrough({...initial,manager:{...initial.manager,lockedPlayerIds:[source.uniqueId]}},target.uniqueId,source.uniqueId),/잠금/);
 });

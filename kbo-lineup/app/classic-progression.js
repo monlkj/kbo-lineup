@@ -21,12 +21,11 @@ export const upgradeLimit=levelLimit;
 export function enhanceQuote(card,kind='points'){return {limit:levelLimit(card),cost:kind==='stars'?50*cardLevel(card):3000*cardLevel(card),chance:kind==='stars'?1:Math.max(.1,1-(cardLevel(card)-1)*.04)};}
 export function enhance(state,id,kind='points',rng=Math.random){fresh(state);const c=player(state,id),q=enhanceQuote(c,kind);if(cardLevel(c)>=q.limit)throw Error('현재 레벨 상한입니다. 한계돌파 또는 초월돌파가 필요합니다.');const currency=pay(state,kind,q.cost),success=rng()<q.chance,updated=success?addEnhancement(c,rng):c;return {state:{...state,currency,players:state.players.map(p=>p.uniqueId===id?{...updated,ovr:overall(updated)}:p)},success};}
 const breakCardType=c=>c?.cardType||(c?.grade==='SIGNATURE'?'SIGNATURE':'NORMAL');
-export const sameBreakSeason=(a,b)=>Boolean(
- a?.playerId!=null&&b?.playerId!=null&&String(a.playerId)===String(b.playerId)&&
- String(a.year)===String(b.year)&&deckFranchise(a.team)===deckFranchise(b.team)
+export const sameBreakPlayer=(a,b)=>Boolean(
+ a?.playerId!=null&&b?.playerId!=null&&String(a.playerId)===String(b.playerId)
 );
 export function sameBreakCard(target,source){
- if(!sameBreakSeason(target,source))return false;
+ if(!sameBreakPlayer(target,source))return false;
  if(target.grade==='LEGEND'&&source.grade==='PLATINUM')return true;
  return breakCardType(target)===breakCardType(source)&&target.grade===source.grade;
 }
@@ -39,7 +38,7 @@ export function breakthroughBlockReason(state,id,materialId,kind='points'){
  if(!['points','stars'].includes(kind))return '사용 재화를 확인해주세요.';
  const source=state.players.find(p=>p.uniqueId===materialId);if(!source)return '재료 카드 1장을 선택하거나 한계돌파권을 사용하세요.';
  if(source.uniqueId===id||source.locked||source.isLocked||freeIds(state,true).has(source.uniqueId))return '편성·등록·잠금 또는 경기 중인 카드는 재료로 사용할 수 없습니다.';
- if(!sameBreakCard(c,source))return '같은 선수·연도·유형·등급의 카드가 필요합니다.';
+ if(!sameBreakCard(c,source))return '같은 선수의 재료 카드인지, 유형과 등급이 맞는지 확인하세요.';
  return (state.currency[kind]||0)<breakthroughQuote(c,source,kind).cost?'재화가 부족합니다.':'';
 }
 export function breakthrough(state,id,materialId,kind='points'){
