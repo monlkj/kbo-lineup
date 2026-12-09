@@ -63,3 +63,15 @@ test('selection excludes just-removed skill and all3 names unique; protect keeps
 });
 
 test('L badges honor preserved recipe books as well as current recipes',async()=>{const {setMaterialDatabase,setMaterialBooks,materialLegends}=await import('../app/legend-materials.js');setMaterialDatabase(db);const c=card(db.find(c=>c.pos!=='P')),target={...LEGEND_CATALOG[0],id:'preserved-legend'};setMaterialBooks({legacy:{target,requirements:[{kind:'PLAYER',cardId:c.id,grade:'PLATINUM'}]}});assert.ok(materialLegends(c).some(t=>t.id===target.id));setMaterialBooks({});assert.ok(!materialLegends(c).some(t=>t.id===target.id));});
+
+test('a legend can use the matching platinum season card for a limit break',()=>{
+ const base=db.find(c=>c.id==='70425-2004');
+ const target={...card(base,'LEGEND'),id:'LEGEND-70425'};
+ const source=card(base,'PLATINUM');
+ const initial=state([target,source]);
+ const result=breakthrough(initial,target.uniqueId,source.uniqueId).state;
+ assert.equal(result.players.length,1);
+ assert.equal(levelLimit(result.players[0]),12);
+ assert.throws(()=>breakthrough(state([target,{...source,year:2005}]),target.uniqueId,source.uniqueId),/연도/);
+ assert.throws(()=>breakthrough({...initial,manager:{...initial.manager,lockedPlayerIds:[source.uniqueId]}},target.uniqueId,source.uniqueId),/잠금/);
+});
