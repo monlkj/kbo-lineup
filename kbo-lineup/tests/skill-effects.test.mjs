@@ -12,3 +12,17 @@ test('actual game probabilities use confirmed skills and retain original card at
 test('intimidation uses six hidden-point levels, half hit ability, no base stat changes',()=>{for(const [i,level] of ['E','D','C','B','A','S'].entries()){const c=card([skill('위압감',level)]),before=structuredClone(c),m=intimidationModifiers(c);assert.equal(m.mistakeInduction,(i+1)*8);assert.equal(m.hitAbility,m.mistakeInduction/2);assert.equal(m.mistakeChance,m.mistakeInduction*.001);assert.equal(m.hitBonus,m.hitAbility*.001);assert.deepEqual(battingSkillBonuses([c])[0],{contact:0,power:0,eye:0,speed:0,field:0});assert.match(skillEffectDescription(c.skills[0],c.pos),new RegExp(String(m.hitAbility)));assert.deepEqual(c,before);}assert.deepEqual(activeSkillNames([card([skill('위압감')])]),['위압감']);});
 test('intimidation probability boundaries, hit boost, ceiling and own-at-bat eligibility',()=>{const c=card([skill('위압감')]);const normal=intimidationAtBat(c,.25,()=>.048),mistake=intimidationAtBat(c,.25,()=>.047999);assert.equal(normal.inducedMistake,false);assert.ok(Math.abs(normal.hitChance-.274)<1e-12);assert.equal(mistake.inducedMistake,true);assert.ok(Math.abs(mistake.hitChance-.354)<1e-12);assert.equal(intimidationAtBat(c,.42,()=>0).hitChance,.43);for(const bad of [card([]),card([skill('위압감')],{pos:'P'}),card([skill('위압감')],{grade:'SIGNATURE'}),card([{name:'위압감',grade:'PLATINUM',level:'S'}]),card([skill('위압감','X')])])assert.deepEqual(intimidationAtBat(bad,.25,()=>{throw Error('no roll for inactive skill');}),{hitChance:.25,inducedMistake:false});});
 test('real game records induced mistakes only for intimidation holder, keeps card unchanged',()=>{const p={name:'투수',pos:'P',uniqueId:'p',stats:{ip:100,so:100,bb:0,g:20}},team={name:'NC',batters:blank(),starter:p,relief:[0,1,2].map(i=>({...p,uniqueId:'p'+i}))};team.batters[3].skills=[skill('위압감')];const before=structuredClone(team),away={...structuredClone(team),name:'삼성',batters:blank().map((c,i)=>({...c,uniqueId:'a'+i}))};const result=playGame(team,away,{rng:()=>0});assert.ok(result.batters.b3.inducedMistakes>0);assert.ok(Object.entries(result.batters).filter(([id])=>id!=='b3').every(([,s])=>!s.inducedMistakes));assert.deepEqual(result.skillEffects.NC,['위압감']);assert.deepEqual(team,before);});
+
+test('pitcher legend effects scale by skill, runners, and outs recorded by that pitcher',async()=>{
+ const {pitcherSkillEffects,boostedPitcherStats}=await import('../app/skill-effects.js');
+ const card={pos:'P',grade:'LEGEND',skills:['베테랑','팔색조','슈퍼스타','투혼','라이징 패스트볼'].map(name=>({name,grade:'LEGEND',level:'S'}))};
+ const fresh=pitcherSkillEffects(card,0,0),loaded=pitcherSkillEffects(card,30,3);
+ assert.equal(fresh.endurance,0);
+ assert.equal(pitcherSkillEffects(card,5,1).endurance,1);
+ assert.equal(loaded.endurance,9);
+ assert.equal(loaded.hitSuppression,fresh.hitSuppression*2.5);
+ assert.equal(loaded.extraBreak,.09);
+ assert.equal(loaded.risingArc,.12);
+ const stats={control:70,stuff:70,stamina:70,fastball:70,breaking:70};
+ assert.deepEqual(boostedPitcherStats(stats,loaded),{control:99,stuff:99,stamina:90,fastball:90,breaking:90});
+});

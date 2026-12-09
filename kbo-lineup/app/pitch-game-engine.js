@@ -1,6 +1,6 @@
 import {ratings,TACTICS} from './manager-engine.js';
 import {chooseGamePitcher,BULLPEN_ROLES,normalizePitchingStaff} from './pitching-rules.js';
-import {battingSkillBonuses,activeSkillNames,intimidationModifiers} from './skill-effects.js';
+import {battingSkillBonuses,activeSkillNames,intimidationModifiers,pitcherSkillEffects,boostedPitcherStats} from './skill-effects.js';
 import {createPitch,evaluateSwing,aiSwing,flightInfo,clamp} from './pitch-physics.js';
 const POSITIONS={P:[0,-18.44],C:[0,1.8],'1B':[24,-24],'2B':[13,-35],SS:[-13,-35],'3B':[-24,-24],LF:[-32,-75],CF:[0,-88],RF:[34,-75]};
 const norm=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -15,7 +15,7 @@ export function fieldingResolution(ball,fielders,batter,action=null,bases=[],out
  if(ball.launch<12&&target===1&&fieldTime+throwTime<runnerTime)return {type:'OUT',text:'땅볼 아웃',fielderId:fielder.id,position:fielder.position,fieldTime,throwBase:target,throwTime,bases:0};
  const hitBases=fieldTime+throwTime>9.4?3:fieldTime+throwTime>6.2?2:1;return {type:'HIT',text:hitBases===3?'3루타':hitBases===2?'2루타':'안타',fielderId:fielder.id,position:fielder.position,fieldTime,throwBase:target,throwTime,bases:hitBases};
 }
-export function* playPitchGame(home,away,{rng=Math.random,club=home.name,bonusHome=0,bonusAway=0,intimidation=true}={}){
+export function* playPitchGame(home,away,{rng=Math.random,club=home.name,bonusHome=0,bonusAway=0,intimidation=true,pitcherSkills=true}={}){
  const teams=[away,home],bonus=[bonusAway,bonusHome],score=[0,0],innings=[[],[]],batters={},pitchers={},pitchingLog=[],cursor=[0,0],usage=[{},{}];let lastPlay=null,pitchNumber=0;
  const bs=c=>batters[c.uniqueId]??=( {name:c.name,playerId:c.playerId,ab:0,h:0,hr:0,rbi:0,bb:0,so:0,r:0,sb:0} );
  const ps=c=>pitchers[c.uniqueId]??=({name:c.name,playerId:c.playerId,outs:0,er:0,so:0,bb:0,h:0,w:0,l:0,sv:0,pitches:0});
@@ -32,14 +32,20 @@ export function* playPitchGame(home,away,{rng=Math.random,club=home.name,bonusHo
     const index=cursor[side]%9,batter=offense.batters[index],b=bs(batter),raw=ratings(batter),tactic=TACTICS[offense.tactic]||TACTICS.BALANCED,br=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,v+(buffs[side][index]?.[k]||0)+(tactic[k]||0)+bonus[side]]));let balls=0,strikes=0,done=false;
     const pressure=intimidation?intimidationModifiers(batter):null;
     const inducedMistake=Boolean(pressure?.mistakeChance&&rng()<pressure.mistakeChance);
-    const preparePitch=(type,aim,quality,stats,isMistake)=>{
+    const preparePitch=(type,aim,quality,stats,isMistake,effects)=>{
      const pitch=createPitch(type,aim,quality,stats,rng);
+     if(pitch.type==='FASTBALL'&&effects?.risingArc)pitch.risingArc=effects.risingArc;
+     if(pitch.type!=='FASTBALL'&&effects?.extraBreak)pitch.extraBreak=effects.extraBreak;
      return isMistake?{...pitch,x:pitch.x*.3,y:1.15+(pitch.y-1.15)*.3,inducedMistake:true}:pitch;
     };
     for(let pitchCount=0;!done&&pitchCount<30;pitchCount++){
      let control,pitch,pr=ratings(pitcher),p=ps(pitcher),outcome;const beforeRuns=runs,isMistake=inducedMistake&&pitchCount===0,swingBonus=(pressure?.hitBonus||0)+(isMistake?pressure.mistakeHitBonus:0);
-     if(defense.name===club){do{control=yield frame(batter,balls,strikes,{phase:'AIM'});if(control?.kind==='SUB_PITCHER'){change(control);pr=ratings(pitcher);p=ps(pitcher);}}while(control?.kind==='SUB_PITCHER');pitch=preparePitch(control?.pitch||'FASTBALL',control?.aim||{x:(rng()-.5)*.8,y:.65+rng()},control?.quality??.75,pr,isMistake);const suggested=aiSwing(pitch,br,rng);yield frame(batter,balls,strikes,{phase:'DEFENSE_FLIGHT',pitch,aiAction:suggested});outcome=evaluateSwing(pitch,suggested,br,rng,swingBonus);}
-     else{const type=['FASTBALL','SLIDER','CURVE','CHANGEUP'][Math.floor(rng()*4)],aim={x:(rng()-.5)*1.15,y:.35+rng()*1.65};pitch=preparePitch(type,aim,.8,pr,isMistake);const suggested=aiSwing(pitch,br,rng);control=yield frame(batter,balls,strikes,{phase:'PITCH',pitch,aiAction:suggested});outcome=evaluateSwing(pitch,control||suggested,br,rng,swingBonus);}
+     const currentEffects=()=>pitcherSkills?pitcherSkillEffects(pitcher,p.outs,bases.filter(Boolean).length):null;
+     let effects=currentEffects();
+     if(effects)pr=boostedPitcherStats(pr,effects);
+     const contactBonus=()=>swingBonus-(effects?.hitSuppression||0)-((effects?.veteran||0)+(effects?.endurance||0))*.001-(pitch.extraBreak||0)*.35;
+     if(defense.name===club){do{control=yield frame(batter,balls,strikes,{phase:'AIM'});if(control?.kind==='SUB_PITCHER'){change(control);p=ps(pitcher);effects=currentEffects();pr=effects?boostedPitcherStats(ratings(pitcher),effects):ratings(pitcher);}}while(control?.kind==='SUB_PITCHER');pitch=preparePitch(control?.pitch||'FASTBALL',control?.aim||{x:(rng()-.5)*.8,y:.65+rng()},control?.quality??.75,pr,isMistake,effects);const suggested=aiSwing(pitch,br,rng);yield frame(batter,balls,strikes,{phase:'DEFENSE_FLIGHT',pitch,aiAction:suggested});outcome=evaluateSwing(pitch,suggested,br,rng,contactBonus());}
+     else{const type=['FASTBALL','SLIDER','CURVE','CHANGEUP'][Math.floor(rng()*4)],aim={x:(rng()-.5)*1.15,y:.35+rng()*1.65};pitch=preparePitch(type,aim,.8,pr,isMistake,effects);const suggested=aiSwing(pitch,br,rng);control=yield frame(batter,balls,strikes,{phase:'PITCH',pitch,aiAction:suggested});outcome=evaluateSwing(pitch,control||suggested,br,rng,contactBonus());}
      pitchNumber++;p.pitches++;
      if(outcome.type==='BALL'){balls++;lastPlay={name:batter.name,text:'볼',runs:0};if(balls>=4){b.bb++;p.bb++;if(bases[0]){if(bases[1]){if(bases[2]){run(bases[2]);b.rbi++;}bases[2]=bases[1];}bases[1]=bases[0];}bases[0]=batter;done=true;lastPlay={name:batter.name,text:'볼넷',runs:runs-beforeRuns};}}
      else if(['STRIKE','MISS','FOUL'].includes(outcome.type)){if(outcome.type!=='FOUL'||strikes<2)strikes++;lastPlay={name:batter.name,text:outcome.type==='FOUL'?'파울':outcome.type==='MISS'?'헛스윙':'스트라이크',runs:0};if(strikes>=3){b.ab++;b.so++;p.so++;p.outs++;outs++;done=true;lastPlay={name:batter.name,text:'삼진 아웃',runs:0};}}

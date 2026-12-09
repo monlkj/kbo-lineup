@@ -1,7 +1,7 @@
 import {BULLPEN_ROLES,normalizePitchingStaff,chooseGamePitcher} from './pitching-rules.js';
 import {migrateGrowth} from './growth-rules.js';
 import {deckFranchise,isNationalLegend} from './legend-registry.js';
-import {battingSkillBonuses,activeSkillNames,intimidationAtBat} from './skill-effects.js';
+import {battingSkillBonuses,activeSkillNames,intimidationAtBat,pitcherSkillEffects,boostedPitcherStats} from './skill-effects.js';
 export const BAT_POS = ['CF','LF','RF','SS','2B','3B','1B','C','DH'];
 export const TEAMS = ['KIA','삼성','LG','두산','KT','SSG','롯데','한화','NC','키움'];
 export const BATTING = {contact:'정확',power:'파워',eye:'선구',speed:'주력',field:'수비'};
@@ -60,7 +60,7 @@ export function* playGameFlow(home,away,{rng=Math.random,bonusHome=0,bonusAway=0
    const offense=teams[side],defense=teams[1-side];
    const chosen=chooseGamePitcher(defense,inn,totals[1-side]-totals[side],pitchUsage[1-side],pitchers[defense.starter.uniqueId]?.er||0);let pc=chosen.pitcher;
    pitchingLog.push({team:defense.name,inning:inn+1,pitcherId:pc.uniqueId,name:pc.name,role:chosen.role});
-   let raw=ratings(pc),pr={...raw,stuff:raw.stuff*.5+raw.fastball*.25+raw.breaking*.25},ps=pitcherStat(pc);let outs=0,bases=[null,null,null],runs=0;
+   let ps=pitcherStat(pc);let outs=0,bases=[null,null,null],runs=0;
    const score=c=>{runs++;batterStat(c).r++;};
    let plate=0;
    while(outs<3&&plate++<100){
@@ -74,17 +74,21 @@ export function* playGameFlow(home,away,{rng=Math.random,bonusHome=0,bonusAway=0
      if(control.club!==defense.name)throw Error('수비 중인 우리 팀 투수만 교체할 수 있습니다.');
      const replacement=defense.relief.find(p=>p?.uniqueId===control.pitcherId);
      if(!replacement||pitchUsage[1-side].used.has(replacement.uniqueId))throw Error('아직 등판하지 않은 불펜 투수만 선택할 수 있습니다.');
-     pc=replacement;raw=ratings(pc);pr={...raw,stuff:raw.stuff*.5+raw.fastball*.25+raw.breaking*.25};ps=pitcherStat(pc);
+     pc=replacement;ps=pitcherStat(pc);
      Object.assign(pitchUsage[1-side],{current:pc,manual:true,role:'직접 교체 · '+BULLPEN_ROLES[defense.relief.findIndex(p=>p?.uniqueId===pc.uniqueId)]});pitchUsage[1-side].used.add(pc.uniqueId);
      pitchingLog.push({team:defense.name,inning:inn+1,pitcherId:pc.uniqueId,name:pc.name,role:pitchUsage[1-side].role});
     }
 
+    const effects=pitcherSkillEffects(pc,ps.outs,bases.filter(Boolean).length);
+    const raw=boostedPitcherStats(ratings(pc),effects);
+    const breaking=raw.breaking+effects.extraBreak/.015*2;
+    const pr={...raw,breaking,stuff:raw.stuff*.5+raw.fastball*.25+breaking*.25};
     const adjust=bonus[side]+(c.condition||0)*2-(pc.condition||0)*2;
     const tired=(pc.fatigue||0)*.001+Math.max(0,inn-3)*Math.max(0,100-pr.stamina)*.00015;
     const quality=Number.isFinite(control?.quality)?Math.max(0,Math.min(1,control.quality)):null;
     const manualAdjust=quality===null?0:(quality-.5)*.20*(control.kind==='BAT'?1:-1)-(control.kind==='PITCH'?((control.pitch==='BREAKING'?pr.breaking:pr.fastball)-pr.stuff)*.0008:0);
     const baseHitChance=Math.max(.13,Math.min(.43,.25+manualAdjust+(br.contact-pr.stuff+adjust)*.003+tired+(80-fielding)*.0006));
-    const {hitChance,inducedMistake}=intimidationAtBat(c,baseHitChance,rng);if(inducedMistake)bs.inducedMistakes=(bs.inducedMistakes||0)+1;
+    const {hitChance:offensiveHitChance,inducedMistake}=intimidationAtBat(c,baseHitChance,rng);const hitChance=Math.max(0,offensiveHitChance-effects.hitSuppression);if(inducedMistake)bs.inducedMistakes=(bs.inducedMistakes||0)+1;
     const walkChance=Math.max(.025,Math.min(.17,.07+(br.eye-pr.control+adjust)*.0015));const roll=rng();
     if(roll<walkChance){bs.bb++;ps.bb++;if(bases[0]&&bases[1]&&bases[2]){score(bases[2]);bs.rbi++;}if(bases[0]&&bases[1])bases[2]=bases[1];if(bases[0])bases[1]=bases[0];bases[0]=c;}
     else if(roll<walkChance+hitChance){bs.ab++;bs.h++;ps.h++;let n=rng()<Math.min(.65,Math.max(.015,(br.power+adjust-35)*.0014))?4:rng()<.26?2:1;
