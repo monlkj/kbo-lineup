@@ -21,7 +21,11 @@ export const upgradeLimit=levelLimit;
 export function enhanceQuote(card,kind='points'){return {limit:levelLimit(card),cost:kind==='stars'?50*cardLevel(card):3000*cardLevel(card),chance:kind==='stars'?1:Math.max(.1,1-(cardLevel(card)-1)*.04)};}
 export function enhance(state,id,kind='points',rng=Math.random){fresh(state);const c=player(state,id),q=enhanceQuote(c,kind);if(cardLevel(c)>=q.limit)throw Error('현재 레벨 상한입니다. 한계돌파 또는 초월돌파가 필요합니다.');const currency=pay(state,kind,q.cost),success=rng()<q.chance,updated=success?addEnhancement(c,rng):c;return {state:{...state,currency,players:state.players.map(p=>p.uniqueId===id?{...updated,ovr:overall(updated)}:p)},success};}
 const breakCardType=c=>c?.cardType||(c?.grade==='SIGNATURE'?'SIGNATURE':'NORMAL');
-export const sameBreakCard=(a,b)=>a?.id===b?.id&&String(a?.year)===String(b?.year)&&String(a?.playerId)===String(b?.playerId)&&breakCardType(a)===breakCardType(b)&&a?.grade===b?.grade;
+export const sameBreakSeason=(a,b)=>Boolean(
+ a?.playerId!=null&&b?.playerId!=null&&String(a.playerId)===String(b.playerId)&&
+ String(a.year)===String(b.year)&&deckFranchise(a.team)===deckFranchise(b.team)
+);
+export const sameBreakCard=(a,b)=>sameBreakSeason(a,b)&&breakCardType(a)===breakCardType(b)&&a.grade===b.grade;
 export function breakthroughQuote(target,source,kind='points'){return {chance:1,cost:kind==='stars'?100*((target.limitBreaks||0)+1):10000*((target.limitBreaks||0)+1),nextLimit:Math.min(20,levelLimit(target)+2)};}
 export function breakthroughBlockReason(state,id,materialId,kind='points'){
  const c=state.players.find(p=>p.uniqueId===id);if(!c)return '대상 선수를 선택해주세요.';
