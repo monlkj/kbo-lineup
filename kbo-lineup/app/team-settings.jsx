@@ -37,6 +37,7 @@ export default function TeamSettings({id,onAction,onClose,onReset,onLogout}){
  const send=async event=>{
   event.preventDefault();
   const form=event.currentTarget,fields=Object.fromEntries(new FormData(form));
+  form.elements.recipientPassword.value='';
   if(await run('send',{...fields,amount:Number(fields.amount)},'나눔 요청을 보냈습니다. 받는 계정이 수락하면 재화가 이동합니다.'))form.reset();
  };
  return <div className="manager-overlay"><section className="manager-dialog max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-label="팀 설정">
@@ -54,7 +55,7 @@ export default function TeamSettings({id,onAction,onClose,onReset,onLogout}){
    <fieldset disabled={busy} className="grid gap-2 py-3">
     <legend>재화 나눔</legend>
     <label>받는 구단 아이디 <input name="recipient" required minLength={2} maxLength={24} autoComplete="off"/></label>
-    <label>내 비밀번호 <input name="password" {...passwordField}/></label>
+    <label>받는 구단 비밀번호 <input name="recipientPassword" {...passwordField} autoComplete="off"/></label>
     <label>재화 <select name="unit"><option value="points">포인트</option><option value="stars">스타</option></select></label>
     <label>수량 <input name="amount" type="number" min="1" step="1" required/></label>
     <button className="com2us-button">나눔 요청 보내기</button>

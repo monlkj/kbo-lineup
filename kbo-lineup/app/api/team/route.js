@@ -131,7 +131,12 @@ export async function POST(request) {
       } else if(['update','send','accept','decline','cancel'].includes(input.action)){
         const {rows}=await db.query('SELECT * FROM kbo_accounts WHERE id=$1',[active.account]);
         const current=rows[0];
-        if(['update','send'].includes(input.action))await verifyPassword(input.password,current.password);
+        if(input.action==='update')await verifyPassword(input.password,current.password);
+        const recipient=input.action==='send'?await who(db,cleanId(input.recipient)):null;
+        if(input.action==='send'){
+          await verifyPassword(input.recipientPassword,recipient?.password ?? ('0'.repeat(32)+':'+ '0'.repeat(128)));
+          if(!recipient||recipient.id===current.id)fail('받는 구단 정보를 확인하세요.');
+        }
         const replacement=input.action==='update'&&input.newPassword?await encodePassword(input.newPassword):current.password;
         await begin();
         let account;
@@ -141,9 +146,7 @@ export async function POST(request) {
           if(!account)fail('계정 정보가 변경되었습니다. 다시 로그인하세요.',409);
           if(input.newPassword)await db.query('DELETE FROM kbo_sessions WHERE account=$1 AND token<>$2',[current.id,digest(token)]);
         } else if(input.action==='send'){
-          const recipient=await who(db,cleanId(input.recipient));
           const {unit,amount}=input;
-          if(!recipient||recipient.id===current.id)fail('다른 구단의 아이디를 확인하세요.');
           if(!units.includes(unit)||!Number.isSafeInteger(amount)||amount<=0)fail('나눌 재화와 수량을 확인하세요.');
           account=(await db.query('SELECT * FROM kbo_accounts WHERE id=$1 FOR UPDATE',[current.id])).rows[0];
           if(account.password!==current.password)fail('계정 정보가 변경되었습니다. 다시 로그인하세요.',409);
