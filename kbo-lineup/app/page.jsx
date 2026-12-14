@@ -1,6 +1,7 @@
 "use client";
 
-    import { useState, useEffect, useMemo } from "react";
+    import { useState, useEffect, useMemo, useRef } from "react";
+import TeamSettings,{teamRequest} from './team-settings.jsx';
 import {teamPackPool,YEAR_PACK,yearPackPool,packYears} from './pack-rules.js';
 import CoachPackSelector from './coach-pack-selector.jsx';
 import CoachPortrait from './coach-portrait.jsx';
@@ -61,6 +62,14 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
 
     export default function App() {
       const [teamCode, setTeamCode] = useState('');
+      const [password,setPassword]=useState('');
+      const [entryMode,setEntryMode]=useState('login');
+      const [entryBusy,setEntryBusy]=useState(false);
+      const [legacyCode,setLegacyCode]=useState('');
+      const account=useRef(null);
+      const saveQueue=useRef(Promise.resolve());
+      const autosaveError=useRef('');
+
       const [favTeam, setFavTeam] = useState('');
       const [isLoggedIn, setIsLoggedIn] = useState(false);
       const [currentMenu, setCurrentMenu] = useState('HOME');
@@ -104,18 +113,35 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
       const changeMenu = (menu) => { if(manager.pendingSkillChange||manager.pendingCombination){showToast('진행 중인 결과 선택을 먼저 완료해주세요.');return;} setCurrentMenu(menu); setVisibleCount(30);setPlayerFilters({...EMPTY_FILTERS}); };
       const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2500); };
 
-      const handleLogin = (e) => {
+      const handleLogin = async (e) => {
         e.preventDefault();
-        if(!teamCode.trim()) return;
-        const code = teamCode.trim().toUpperCase();
-        // 버전 v18로 강제 업그레이드 (구버전 팩ID 에러 방지)
-        let savedData;
-        try { savedData = localStorage.getItem(`kbo_v20_${code}`) || (!localStorage.getItem(`kbo_v20_imported_${code}`) ? localStorage.getItem(`kbo_v18_${code}`) : null); }
-        catch { showToast('브라우저 저장 공간을 사용할 수 없습니다. 저장 허용 설정을 확인해주세요.'); return; }
-        if(savedData) {
-            let data;
-            try { data = JSON.parse(savedData); if (!data || !Array.isArray(data.myPlayers) || !data.currency) throw new Error(); }
-            catch { showToast('저장 데이터를 읽을 수 없습니다. 다른 구단 코드를 사용해주세요.'); return; }
+        if(entryBusy)return;
+        setEntryBusy(true);
+        try{
+          let result;
+          if(entryMode==='login'){
+            result=await teamRequest('login',{id:teamCode,password});
+          }else{
+            let initial;
+            const code=legacyCode.trim().toUpperCase();
+            if(code){
+              const raw=localStorage.getItem(`kbo_v20_${code}`) || (!localStorage.getItem(`kbo_v20_imported_${code}`) ? localStorage.getItem(`kbo_v18_${code}`) : null);
+              if(!raw)throw Error('이 브라우저에서 해당 구단 코드의 저장 기록을 찾지 못했습니다.');
+              try{initial=JSON.parse(raw);}catch{throw Error('기존 저장 기록을 읽을 수 없습니다.');}
+              if(!Array.isArray(initial?.myPlayers)||!initial.currency)throw Error('기존 저장 기록을 읽을 수 없습니다.');
+              initial={...initial,manager:initial.manager||{}};
+            }else{
+              if(!favTeam)throw Error('선호 구단을 선택해주세요.');
+              const starter=createStarterSquad(favTeam,FULL_DATABASE);
+              initial={favTeam,currency:{points:0,stars:0},mailbox:startingMail(),inventory:[],myPlayers:starter.players,lineup:starter.lineup,manager:starter.manager};
+            }
+            result=await teamRequest('register',{id:teamCode,password,data:initial});
+          }
+          account.current={key:result.accountKey,revision:result.revision,offset:result.offset};
+          setTeamCode(result.id);
+          setPassword('');
+          const code=result.id;
+          let data=result.data;
             setLastReward(data.lastReward || '');
             const priorRepairs=data.manager?.scouting?.repairedRegistrations||0;
             data=migrateScouting(migrateCoachStorage(data),FULL_DATABASE);
@@ -145,24 +171,51 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
               setManager({...data.manager,basicRosterGranted:true,rosterCapacity:capacity(data.manager,remapped.length)});
             }
             setIsLoggedIn(true); showToast(repairedRegistrations?`잘못 남은 레전드 재료 등록 ${repairedRegistrations}건을 복구했습니다. 선수와 성장은 유지됩니다.`:`[${code}] 구단을 불러왔습니다.`);
-        } else {
-            if(!favTeam) { showToast('선호 구단을 선택해주세요!'); return; }
-            setMailbox(startingMail());
-            const starter=createStarterSquad(favTeam,FULL_DATABASE);
-            setMyPlayers(starter.players);setLineup(starter.lineup);setManager(starter.manager);
-            setIsLoggedIn(true); showToast(`[${code}] 기본 선수 ${starter.players.length}명과 리그 편성 지급! 바로 경기를 시작할 수 있습니다.`);
-        }
+        }catch(error){showToast(error.message);}
+        finally{setEntryBusy(false);}
       };
 
-      const handleSave = () => {
-        const data = { favTeam, currency, mailbox, inventory, myPlayers, lineup, lastReward, manager };
-        try { localStorage.setItem(`kbo_v20_${teamCode.trim().toUpperCase()}`, JSON.stringify(data)); localStorage.setItem(`kbo_v20_imported_${teamCode.trim().toUpperCase()}`,"1"); }
-        catch { showToast('저장 공간이 부족하거나 저장이 차단되었습니다.'); }
+      function applyWalletOffset(offset){
+        const previous=account.current.offset;
+        account.current.offset=offset;
+        const points=offset.points-previous.points,stars=offset.stars-previous.stars;
+        if(points||stars)setCurrency(value=>({points:value.points+points,stars:value.stars+stars}));
+      }
+
+      useEffect(()=>{
+        if(!isLoggedIn)return;
+        const data={favTeam,currency,mailbox,inventory,myPlayers,lineup,lastReward,manager};
+        const offset=account.current.offset;
+        const save=async()=>{
+          if(autosaveError.current)return;
+          try{
+            const result=await teamRequest('save',{data,offset,accountKey:account.current.key,revision:account.current.revision});
+            account.current.revision=result.revision;
+            applyWalletOffset(result.offset);
+          }catch(error){
+            autosaveError.current=error.message;
+            showToast(error.message);
+          }
+        };
+        saveQueue.current=saveQueue.current.then(save);
+      },[isLoggedIn,favTeam,currency,mailbox,inventory,myPlayers,lineup,lastReward,manager]);
+
+      const settingsAction=async(action,fields)=>{
+        await saveQueue.current;
+        if(autosaveError.current&&action!=='settings')throw Error(autosaveError.current);
+        const result=await teamRequest(action,{...fields,accountKey:account.current.key});
+        if(result.offset)applyWalletOffset(result.offset);
+        if(result.id)setTeamCode(result.id);
+        return result;
       };
 
-      useEffect(() => {
-        if (isLoggedIn) handleSave();
-      }, [isLoggedIn, favTeam, currency, mailbox, inventory, myPlayers, lineup, lastReward, manager]);
+      const handleLogout=async()=>{
+        try{
+          await saveQueue.current;
+          await teamRequest('logout',{accountKey:account.current.key});
+          window.location.reload();
+        }catch(error){showToast(error.message);}
+      };
 
       useEffect(() => {
         const ids=Object.fromEntries(myPlayers.map(c=>[c.uniqueId,c]));
@@ -178,11 +231,13 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
         setLineup(prev=>prev.P===first?prev:{...prev,P:first});
       },[manager.staff,myPlayers]);
 
-      const handleReset = () => {
-          if(confirm('정말 데이터를 초기화하시겠습니까?')) {
-              localStorage.removeItem(`kbo_v20_${teamCode.trim().toUpperCase()}`);
-              window.location.reload();
-          }
+      const handleReset=()=>{
+        if(autosaveError.current){showToast(autosaveError.current);return;}
+        if(!confirm('이 계정의 게임 진행을 초기화하시겠습니까?'))return;
+        const starter=createStarterSquad(favTeam,FULL_DATABASE);
+        setCurrency({points:0,stars:0});setMailbox(startingMail());setInventory([]);
+        setMyPlayers(starter.players);setLineup(starter.lineup);setManager(starter.manager);setLastReward('');
+        setCurrentMenu('HOME');setSettingsModal(false);
       };
 
       const receiveAllMail = () => {
@@ -462,17 +517,26 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
             <div className="entry-ball" aria-hidden="true">⚾</div>
             <h1>KBO <span>올스타 매니저</span></h1>
             <p className="entry-sub">그때의 야구, 나만의 드림팀.</p>
+            <div className="flex justify-center gap-4">
+              <button type="button" disabled={entryBusy} aria-pressed={entryMode==='login'} onClick={()=>{setEntryMode('login');setPassword('');}}>로그인</button>
+              <button type="button" disabled={entryBusy} aria-pressed={entryMode==='register'} onClick={()=>{setEntryMode('register');setPassword('');}}>팀 만들기</button>
+            </div>
             <form onSubmit={handleLogin}>
-              <label htmlFor="club-code">구단 코드</label>
-              <input id="club-code" value={teamCode} onChange={e => setTeamCode(e.target.value)} maxLength={24} required placeholder="나만의 구단 코드 입력" autoComplete="off" />
-              <label htmlFor="favorite-team">선호 구단 <small>신규 창단 시 선택</small></label>
-              <select id="favorite-team" value={favTeam} onChange={e => setFavTeam(e.target.value)}>
-                <option value="">구단을 선택하세요</option>
-                {TEAMS.map(t => <option key={t} value={t}>{t}</option>)}
-              </select>
-              <button className="com2us-button entry-submit" type="submit">구단 입장 ▶</button>
+              <label htmlFor="club-code">아이디</label>
+              <input id="club-code" value={teamCode} onChange={e=>setTeamCode(e.target.value)} minLength={2} maxLength={24} required autoComplete="username"/>
+              <label htmlFor="club-password">비밀번호</label>
+              <input id="club-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} maxLength={128} required autoComplete={entryMode==='register'?'new-password':'current-password'}/>
+              {entryMode==='register'&&<>
+                <label htmlFor="favorite-team">선호 구단</label>
+                <select id="favorite-team" value={favTeam} onChange={e=>setFavTeam(e.target.value)} required={!legacyCode.trim()}>
+                  <option value="">구단을 선택하세요</option>
+                  {TEAMS.map(t=><option key={t} value={t}>{t}</option>)}
+                </select>
+                <label htmlFor="legacy-code">기존 구단 코드 <small>이 브라우저의 진행을 가져올 때만 입력</small></label>
+                <input id="legacy-code" value={legacyCode} onChange={e=>setLegacyCode(e.target.value)} maxLength={24} autoComplete="off"/>
+              </>}
+              <button className="com2us-button entry-submit" type="submit" disabled={entryBusy}>{entryBusy?'처리 중…':entryMode==='register'?'팀 만들기':'로그인'}</button>
             </form>
-            <p className="entry-note">처음이라면 구단을 창단하고, 같은 코드로 이어서 플레이하세요.<br/>진행 기록은 현재 기기·브라우저에 자동 저장됩니다. 실선수판에서는 기존 무작위 카드를 제외하며 구버전 원본 저장은 보존합니다.</p>
             {toast && <p role="status" className="entry-message">{toast}</p>}
           </section>
         </main>
@@ -628,15 +692,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                   </div>
               )}
 
-              {settingsModal && (
-                  <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-                      <div className="com2us-panel p-8 w-full max-w-sm text-center rounded-xl">
-                          <h2 className="text-2xl font-black mb-6 text-white">설정</h2>
-                          <button onClick={handleReset} className="w-full bg-red-600 text-white border border-red-400 py-3 font-black text-lg mb-4 hover:bg-red-500 rounded">게임 초기화 (데이터 삭제)</button>
-                          <button onClick={()=>setSettingsModal(false)} className="w-full bg-gray-600 border border-gray-400 py-3 font-black text-lg text-white rounded hover:bg-gray-500">닫기</button>
-                      </div>
-                  </div>
-              )}
+              {settingsModal&&<TeamSettings id={teamCode} onAction={settingsAction} onClose={()=>setSettingsModal(false)} onReset={handleReset} onLogout={handleLogout}/>}
 
               {isModalOpen && (
                   <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 lg:p-10">
