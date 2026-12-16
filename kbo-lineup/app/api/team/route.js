@@ -59,6 +59,11 @@ async function database() {
       unit text NOT NULL, amount bigint NOT NULL CHECK (amount > 0),
       status text NOT NULL DEFAULT 'pending', created timestamptz NOT NULL DEFAULT now()
     );
+    CREATE TABLE IF NOT EXISTS kbo_hidden_gifts (
+      account bigint NOT NULL REFERENCES kbo_accounts(id),
+      gift bigint NOT NULL REFERENCES kbo_gifts(id),
+      PRIMARY KEY (account, gift)
+    );
     CREATE INDEX IF NOT EXISTS kbo_gift_recipient ON kbo_gifts(recipient, id DESC);
     CREATE INDEX IF NOT EXISTS kbo_gift_sender ON kbo_gifts(sender, id DESC);
   `).catch(error => { schema = undefined; throw error; });
@@ -76,7 +81,9 @@ async function settings(db, account) {
   const {rows: gifts} = await db.query(`SELECT g.id, s.login AS sender, r.login AS recipient, g.unit, g.amount, g.status,
     g.recipient=$1 AS incoming FROM kbo_gifts g
     JOIN kbo_accounts s ON s.id=g.sender JOIN kbo_accounts r ON r.id=g.recipient
-    WHERE g.sender=$1 OR g.recipient=$1 ORDER BY (g.status='pending') DESC, g.id DESC LIMIT 100`, [account.id]);
+    WHERE (g.sender=$1 OR g.recipient=$1)
+      AND NOT EXISTS (SELECT 1 FROM kbo_hidden_gifts h WHERE h.account=$1 AND h.gift=g.id)
+    ORDER BY (g.status='pending') DESC, g.id DESC LIMIT 100`, [account.id]);
   return {id:account.login, offset:account.ledger, gifts};
 }
 
@@ -125,6 +132,15 @@ export async function POST(request) {
           RETURNING revision, ledger AS offset`,[save,active.account,input.revision]);
         if(!rows.length)fail('팀 정보 또는 재화가 변경되었습니다. 다시 로그인해 최신 기록을 불러오세요.',409);
         response=rows[0];
+      } else if(input.action==='hide'){
+        if(!/^\d{1,18}$/.test(String(input.giftId)))fail('나눔 요청을 확인하세요.');
+        const {rowCount}=await db.query(`INSERT INTO kbo_hidden_gifts(account,gift)
+          SELECT $1,id FROM kbo_gifts
+          WHERE id=$2 AND (sender=$1 OR recipient=$1) AND status<>'pending'
+          ON CONFLICT (account,gift) DO UPDATE SET gift=EXCLUDED.gift`,[active.account,input.giftId]);
+        if(!rowCount)fail('처리가 끝난 내 나눔 내역만 숨길 수 있습니다.',409);
+        const {rows}=await db.query('SELECT * FROM kbo_accounts WHERE id=$1',[active.account]);
+        response=await settings(db,rows[0]);
       } else if(input.action==='settings'){
         const {rows}=await db.query('SELECT * FROM kbo_accounts WHERE id=$1',[active.account]);
         response=await settings(db,rows[0]);

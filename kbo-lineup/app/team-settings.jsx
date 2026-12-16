@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import {Trash2} from 'lucide-react';
 
 export async function teamRequest(action,fields={}){
  const response=await fetch('/api/team',{
@@ -64,7 +65,9 @@ export default function TeamSettings({id,onAction,onClose,onReset,onLogout}){
   <div className="flex items-center justify-between gap-3"><h3>보낸 요청·받은 요청</h3><button type="button" disabled={busy} onClick={()=>run('settings')}>새로고침</button></div>
   <ul className="grid gap-2 py-2">
    {gifts.map(gift=><li key={gift.id} className="border border-slate-600 p-2">
-    <span>{gift.incoming?`${gift.sender}에서 받기`:`${gift.recipient}에게 보내기`} · {Number(gift.amount).toLocaleString()} {unitLabel(gift.unit)} · {statusLabel[gift.status]}</span>
+    <div className="flex items-center justify-between gap-3"><span>{gift.incoming?`${gift.sender}에서 받기`:`${gift.recipient}에게 보내기`} · {Number(gift.amount).toLocaleString()} {unitLabel(gift.unit)} · {statusLabel[gift.status]}</span>
+    {gift.status!=='pending'&&<button type="button" disabled={busy} className="shrink-0 rounded border border-slate-500 p-2 hover:bg-slate-700" aria-label="이 나눔 내역 숨기기" title="나눔 내역 숨기기" onClick={()=>run('hide',{giftId:gift.id},'내 목록에서 숨겼습니다.')}><Trash2 size={18} aria-hidden="true"/></button>}
+    </div>
     {gift.status==='pending'&&(gift.incoming?<div className="flex gap-2">
      <button type="button" disabled={busy} onClick={()=>run('accept',{giftId:gift.id},'나눔 재화를 받았습니다.')}>수락</button>
      <button type="button" disabled={busy} onClick={()=>run('decline',{giftId:gift.id},'요청을 거절했습니다.')}>거절</button>
