@@ -1,6 +1,7 @@
 "use client";
 
     import { useState, useEffect, useMemo, useRef } from "react";
+import ClubHome from './club-home.jsx';
 import TeamSettings,{teamRequest} from './team-settings.jsx';
 import {teamPackPool,YEAR_PACK,yearPackPool,packYears} from './pack-rules.js';
 import CoachPackSelector from './coach-pack-selector.jsx';
@@ -568,24 +569,11 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                 <div className="club-strip"><span>⚾ {favTeam} · {teamCode.toUpperCase()} 구단</span><span>보유 선수 {myPlayers.length} / {rosterLimit}명 · 자동 저장</span></div>
                 <section className="test-resource-panel" aria-label="시험용 재화 지원"><div><b>TEST · 무제한 재화 지원</b><p>포인트·스타 각 999,999,999 / 변경권·돌파권·계약서·만능 재료 각 999장 / 선수팩 각 100장. 이 구단에 저장되며 언제든 다시 충전할 수 있습니다.</p>{manager.testResourcesUsed&&<small>시험용 지원을 사용한 구단입니다.</small>}</div><button className="com2us-button" onClick={supportTestResources}>시험용 재화 무한 지원</button></section>
                 {currentMenu !== 'HOME' && <button className="back-link" onClick={() => changeMenu('TEAM_MANAGE')}>팀 관리 메뉴</button>}
-                  {currentMenu === 'HOME' && (
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-full min-h-[60vh]">
-                          <button onClick={() => changeMenu('TEAM_MANAGE')} className="com2us-panel flex flex-col items-center justify-center shadow-2xl hover:-translate-y-2 transition-transform p-10 rounded-xl">
-                              <h2 className="text-4xl font-black text-blue-300 drop-shadow-md">팀 관리</h2><p className="mt-4 font-bold text-gray-400">라인업, 스카우트, 강화, 스킬</p>
-                          </button>
-                          <button onClick={() => changeMenu('SHOP')} className="com2us-panel flex flex-col items-center justify-center shadow-2xl hover:-translate-y-2 transition-transform p-10 rounded-xl">
-                              <h2 className="text-4xl font-black text-red-400 drop-shadow-md">상점</h2><p className="mt-4 font-bold text-gray-400">선수팩 · 영입 · 강화 아이템</p>
-                          </button>
-                          <button onClick={() => changeMenu('LEAGUE')} className="com2us-panel flex flex-col items-center justify-center shadow-2xl hover:-translate-y-2 transition-transform p-10 rounded-xl">
-                              <h2 className="text-4xl font-black text-green-400 drop-shadow-md">리그 모드</h2><p className="mt-4 font-bold text-gray-400">144경기 · 개인 기록 · 포스트시즌</p>
-                          </button>
-
-                          <button onClick={()=>changeMenu('ARCHIVE')} className="com2us-panel p-8 rounded-xl font-black text-2xl text-yellow-200 md:col-span-3">선수 도감 · 타순 · 덱 효과 · 시즌 리그 <span className="text-sm">실제 선수 {catalogMeta.uniquePlayers.toLocaleString()}명 / 사진 수록</span></button>
-                          <button onClick={getDailyReward} className="md:col-span-3 bg-gradient-to-r from-yellow-600 to-yellow-400 text-black border-2 border-yellow-200 flex flex-col items-center justify-center shadow-xl hover:-translate-y-1 p-6 rounded-xl font-black text-2xl">
-                              🎁 일일 출석 보상 · 복권 3장 + 30 S (우편함)
-                          </button>
-                      </div>
-                  )}
+                  {currentMenu==='HOME'&&<ClubHome team={favTeam} season={manager.season} coins={manager.leagueTokens||0}
+                    mailCount={mailbox.length} onNavigate={changeMenu} onAttendance={getDailyReward}
+                    onMail={()=>{setModalTab('MAILBOX');setIsModalOpen(true);}}
+                    onInventory={()=>{setModalTab('INVENTORY');setIsModalOpen(true);}}
+                    onSettings={()=>setSettingsModal(true)} onPending={label=>showToast(`${label}은 준비 중입니다.`)}/>}
 
                   {currentMenu === 'TEAM_MANAGE' && (
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 h-full min-h-[60vh]">
@@ -613,11 +601,11 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                   {['GRADE_UP','ERA_SIGNATURE','TRAIN','LIMIT','TRANSCEND','COMBINE','LEGEND_SCOUT','SIGNATURE_AWAKEN'].includes(currentMenu) && <ProgressionWorkshop key={`${currentMenu}-${manager.requestedLegendId||''}`} mode={currentMenu} state={progressionState} database={FULL_DATABASE} onCommit={commitProgression} onNavigate={changeMenu} onGradeTarget={(id,kind,legendId)=>{setManager(m=>({...m,requestedGradeTarget:{id,kind},requestedGradeTicket:undefined,requestedLegendId:legendId}));changeMenu('GRADE_UP');}} onResult={card=>setPackResultMulti([card])} showToast={showToast}/>}
                   {currentMenu === 'SKILL' && renderSkillScreen()}
 
-                  {currentMenu === 'SHOP' && (
+                  {['SHOP','LEAGUE_SHOP'].includes(currentMenu) && (
                       <div className="com2us-panel p-8 text-center rounded-xl">
                           <div className="flex justify-between items-center mb-8 border-b-2 border-gray-600 pb-4">
-                              <h2 className="text-4xl font-black text-red-400">상점</h2>
-                              <p className="text-sm text-yellow-200">스타는 출석·우승 보상으로 획득합니다.</p>
+                              <h2 className="text-4xl font-black text-red-400">{currentMenu==='LEAGUE_SHOP'?'리그 코인 상점':'상점'}</h2>
+                              {currentMenu==='SHOP'&&<p className="text-sm text-yellow-200">스타는 출석·우승 보상으로 획득합니다.</p>}
                           </div>
 
                           <section className="league-store" aria-label="리그 코인 상점">
@@ -631,6 +619,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                               </div>
                             </div>)}
                           </section>
+                          {currentMenu==='SHOP'&&<div>
                           <section className="star-shop">{Object.entries(SELECT_COACH_PACKS).map(([id,pack])=><button key={id} className="com2us-button" onClick={()=>buyPack(id,pack.name,pack.stars,'star')}>{pack.name} · {pack.stars} S</button>)}<button className="com2us-button" onClick={()=>buyPack('signature_contract','시그니처 각성 계약서',800,'star')}>시그니처 각성 계약서 · 800 S</button><button className="com2us-button" onClick={()=>buyPack(YEAR_PACK.id,YEAR_PACK.name,YEAR_PACK.stars,'star')}>{YEAR_PACK.name} · 스페셜~플래티넘 · {YEAR_PACK.stars} S</button>{Object.entries(LEGEND_CHANGES).map(([id,r])=><button key={id} className="com2us-button" onClick={()=>buyPack(id,r.name,r.stars,'star')}>{r.name} · {r.stars.toLocaleString()} S</button>)}<button className="com2us-button" onClick={()=>changeMenu('LEGEND_CUSTOM')}>레전드 사진·팀 변경 ↗</button><button className="com2us-button" onClick={()=>buyPack(LEGEND_SELECT_SCOUT.id,LEGEND_SELECT_SCOUT.name,LEGEND_SELECT_SCOUT.stars,'star')}>레전드 선수 지정 스카우트권 · {LEGEND_SELECT_SCOUT.stars.toLocaleString()} S</button><button className="com2us-button" onClick={()=>buyPack(PLATINUM_GUARANTEE.id,PLATINUM_GUARANTEE.name,PLATINUM_GUARANTEE.stars,'star')}>플래티넘 고유능력 확정권 · 300 S</button>{Object.entries(GRADE_TICKETS).map(([id,r])=><button key={id} className="com2us-button" onClick={()=>buyPack(id,r.name,r.stars,'star')}>{r.name} · {r.stars.toLocaleString()} S</button>)}<button className="com2us-button" onClick={()=>buyPack(ERA_COACH_VOUCHER,'연대 코치 재료권',ERA_COACH_PRICE,'star')}>연대 코치 재료권 · {ERA_COACH_PRICE} S</button><button className="com2us-button" onClick={()=>buyPack('transcend_ticket','초월돌파권',1000,'star')}>초월돌파권 · 1,000 S</button><button className="com2us-button" onClick={()=>buyPack('limit_break_ticket','한계돌파권',500,'star')}>한계돌파권 · 500 S</button><button className="com2us-button" onClick={()=>buyPack('legend_scout_ticket','레전드 스카우트권',20000,'star')}>레전드 스카우트권 · 20,000 S</button><button className="com2us-button" onClick={()=>buyPack('coach_pack','코치팩',50000,'point')}>코치팩 · 50,000 P</button><h3>★ 스타 상점 · 보유 {currency.stars.toLocaleString()} S</h3><div className="star-shop-grid"><button onClick={()=>buyPack('premium_team','스타 구단선택팩',1000,'star')}>구단선택팩 · 스페셜~플래티넘 · 1,000 S</button><button onClick={()=>buyPack('award_only','스타 수상자 전용팩',800,'star')}>수상자 전용팩 · 800 S</button><button onClick={()=>buyPack('premium_skill_ticket','고급 스킬변경권',500,'star')}>고급 스킬변경권 · 500 S</button><button onClick={()=>buyPack('select_skill_ticket','스킬 선택변경권',700,'star')}>스킬 선택변경권 · 700 S</button><button onClick={()=>buyPack('protect_skill_ticket','스킬 보호변경권',700,'star')}>스킬 보호변경권 · 700 S</button><button onClick={expandRoster} disabled={rosterLimit>=ROSTER_MAX}>선수 보유함 +20칸 · 500 S</button><button onClick={()=>changeMenu('SIGNATURE_AWAKEN')}>시그니처 각성 ↗</button><button onClick={()=>changeMenu('LEGEND_SCOUT')}>레전드 후보 탐색 ↗</button></div></section>
                           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                               <button onClick={()=>buyPack('award_only','수상자 전용팩',25000,'point')} className="com2us-button p-4 font-black text-lg rounded">수상자 전용팩<br/><small>검증된 골글 · MVP · 올스타 · 최대 플래티넘 · 25,000 P</small></button>
@@ -644,6 +633,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                               <button onClick={()=>buyPack('protect_skill_ticket', '보변권', 60000, 'point')} className="bg-green-800 border border-green-500 p-4 font-black text-lg hover:bg-green-700 rounded shadow-lg text-white">보변권<br/><span className="text-sm text-blue-300">60,000 P</span></button>
                               <button onClick={()=>buyPack('select_skill_ticket', '선변권', 70000, 'point')} className="bg-purple-800 border border-purple-500 p-4 font-black text-lg hover:bg-purple-700 rounded shadow-lg text-white">선변권<br/><span className="text-sm text-blue-300">70,000 P</span></button>
                           </div>
+                          </div>}
                       </div>
                   )}
 

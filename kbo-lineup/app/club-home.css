@@ -1,0 +1,90 @@
+.club-home {
+ margin: 1rem 0;
+ color: #eef5ff;
+}
+.club-home-board {
+ display: grid;
+ grid-template-columns: minmax(235px, .95fr) minmax(0, 2fr);
+ gap: 10px;
+}
+.club-home button {
+ cursor: pointer;
+ transition: background-color .16s, border-color .16s;
+}
+.club-home button:focus-visible {
+ outline: 2px solid #ffda84;
+ outline-offset: 3px;
+}
+.club-home .club-home-league {
+ min-height: 360px;
+ display: flex;
+ flex-direction: column;
+ align-items: flex-start;
+ justify-content: flex-end;
+ gap: 8px;
+ border: 1px solid #6cbdde;
+ border-radius: 10px;
+ padding: clamp(20px, 4vw, 44px);
+ text-align: left;
+ background: radial-gradient(ellipse at 85% 12%, #49a0bf73, transparent 54%),
+  repeating-linear-gradient(137deg, transparent 0 25px, #bfeeff0d 26px 27px),
+  linear-gradient(150deg, #16496a, #0b1d32 80%);
+}
+.club-home-league:hover { border-color: #d8f6ff; }
+.club-home-season { display: flex; align-items: center; gap: 8px; color: #ffe2a0; font-weight: 750; }
+.club-home-league-name { font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1; font-weight: 900; }
+.club-home-league-progress { color: #bcd8e8; }
+.club-home-league-action { margin-top: 10px; color: #b4ecff; font-weight: 850; }
+.club-home-tiles {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 8px;
+}
+.club-home-tile {
+ position: relative;
+ min-width: 0;
+ min-height: 110px;
+ display: grid;
+ align-content: start;
+ justify-items: start;
+ gap: 4px;
+ border: 1px solid #395976;
+ border-radius: 8px;
+ padding: 12px;
+ background: linear-gradient(155deg, #203851, #112134);
+ text-align: left;
+ word-break: keep-all;
+}
+.club-home-tile svg { color: #8bdaf4; }
+.club-home-tile strong { font-size: clamp(1rem, 2.5vw, 1.35rem); line-height: 1.2; }
+.club-home-tile span { color: #bfcddd; font-size: .82rem; }
+.club-home-tile.is-upcoming { background: linear-gradient(155deg, #253447, #172232); }
+.club-home-tile.is-upcoming svg { color: #a6b6c8; }
+.club-home-tile small, .club-home-dock small { color: #ffdda0; font-size: .72rem; }
+.club-home-tile:hover { border-color: #8bcde8; }
+.club-home-dock {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-top: 10px;
+}
+.club-home-dock button {
+ display: inline-flex;
+ min-height: 42px;
+ align-items: center;
+ gap: 7px;
+ padding: 6px 12px;
+ border: 1px solid #395976;
+ border-radius: 7px;
+ background: #15283e;
+}
+.club-home-dock button:hover { background: #253f57; }
+.club-home-dock button span { color: #ffd483; }
+@media (max-width: 680px) {
+ .club-home-board { grid-template-columns: minmax(0, 1fr); }
+ .club-home .club-home-league { min-height: 205px; }
+ .club-home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .club-home button { transition: none; }
+}
