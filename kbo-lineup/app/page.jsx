@@ -1,6 +1,7 @@
 "use client";
 
     import { useState, useEffect, useMemo, useRef } from "react";
+import ClubManagement from './club-management.jsx';
 import ClubHome from './club-home.jsx';
 import TeamSettings,{teamRequest} from './team-settings.jsx';
 import {teamPackPool,YEAR_PACK,yearPackPool,packYears} from './pack-rules.js';
@@ -568,29 +569,14 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
               <main className="flex-1 max-w-7xl w-full mx-auto p-4">
                 <div className="club-strip"><span>⚾ {favTeam} · {teamCode.toUpperCase()} 구단</span><span>보유 선수 {myPlayers.length} / {rosterLimit}명 · 자동 저장</span></div>
                 <section className="test-resource-panel" aria-label="시험용 재화 지원"><div><b>TEST · 무제한 재화 지원</b><p>포인트·스타 각 999,999,999 / 변경권·돌파권·계약서·만능 재료 각 999장 / 선수팩 각 100장. 이 구단에 저장되며 언제든 다시 충전할 수 있습니다.</p>{manager.testResourcesUsed&&<small>시험용 지원을 사용한 구단입니다.</small>}</div><button className="com2us-button" onClick={supportTestResources}>시험용 재화 무한 지원</button></section>
-                {currentMenu !== 'HOME' && <button className="back-link" onClick={() => changeMenu('TEAM_MANAGE')}>팀 관리 메뉴</button>}
+                {!['HOME','TEAM_MANAGE'].includes(currentMenu) && <button className="back-link" onClick={() => changeMenu('TEAM_MANAGE')}>팀 관리 메뉴</button>}
                   {currentMenu==='HOME'&&<ClubHome team={favTeam} season={manager.season} coins={manager.leagueTokens||0}
                     mailCount={mailbox.length} onNavigate={changeMenu} onAttendance={getDailyReward}
                     onMail={()=>{setModalTab('MAILBOX');setIsModalOpen(true);}}
                     onInventory={()=>{setModalTab('INVENTORY');setIsModalOpen(true);}}
                     onSettings={()=>setSettingsModal(true)} onPending={label=>showToast(`${label}은 준비 중입니다.`)}/>}
 
-                  {currentMenu === 'TEAM_MANAGE' && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 h-full min-h-[60vh]">
-                          <button onClick={() => changeMenu('LINEUP')} className="com2us-panel aspect-video flex flex-col items-center justify-center shadow-lg hover:-translate-y-1 rounded-lg"><h2 className="text-3xl font-black text-white">라인업 관리</h2></button>
-                          <button onClick={()=>changeMenu('RESERVE')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-blue-300">2군 보관함</h2><p>선수 카드 보관 · {(manager.reservePlayers||[]).length}장</p></button>
-                          <button onClick={()=>changeMenu('ROSTER')} className="com2us-panel aspect-video flex flex-col items-center justify-center rounded-lg"><h2 className="text-3xl font-black text-yellow-200">선수 보유함 · 확장/방출</h2><p>{myPlayers.length} / {rosterLimit}명</p></button>
-                          <button onClick={()=>changeMenu('GRADE_UP')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-yellow-300">등급상승</h2><p>하급 · 중급 · 일반 등상권</p></button><button onClick={()=>changeMenu('ERA_EXCHANGE')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-amber-300">연대 시그니처 교환소</h2><p>카드 1장 → 20,000스타</p></button><button onClick={()=>changeMenu('ERA_SIGNATURE')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-amber-300">연대 시그니처 각성</h2><p>같은 연대 시그 5장 + 코치 5칸</p></button><button onClick={() => changeMenu('TRAIN')} className="com2us-panel aspect-video flex flex-col items-center justify-center shadow-lg hover:-translate-y-1 rounded-lg"><h2 className="text-3xl font-black text-green-400">선수 강화</h2></button>
-                          <button onClick={() => changeMenu('TRANSCEND')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-purple-300">초월돌파</h2><p>초월돌파권 · 레벨 상한 20 → 30</p></button>
-                          <button onClick={() => changeMenu('LIMIT')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-amber-300">한계돌파</h2><p>같은 카드 또는 돌파권 · 레벨 상한 10 → 20</p></button>
-                          <button onClick={() => changeMenu('COMBINE')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-orange-300">선수 조합</h2><p>3~5장 조합 · 7장 뒤집기</p></button>
-                          <button onClick={() => changeMenu('COACHES')} className="com2us-panel aspect-video p-5 rounded-lg"><h2 className="text-3xl font-black text-cyan-300">코치 편성</h2><p>전용 코치 목록 · M/HD/HC/PC/DC/BC</p></button>
-                          <button onClick={() => changeMenu('SKILL')} className="com2us-panel aspect-video flex flex-col items-center justify-center shadow-lg hover:-translate-y-1 rounded-lg"><h2 className="text-3xl font-black text-purple-400">고유능력 변경</h2></button>
-
-                          <button onClick={() => changeMenu('LEGEND_SCOUT')} className="com2us-panel aspect-video flex flex-col items-center justify-center shadow-lg hover:-translate-y-1 rounded-lg border-purple-500"><h2 className="text-3xl font-black text-purple-300">레전드 스카우트</h2><p className="text-sm mt-2 text-gray-400">후보 탐색 → 지정 재료 등록 → 영입</p></button>
-                          <button onClick={() => changeMenu('SIGNATURE_AWAKEN')} className="com2us-panel aspect-video flex flex-col items-center justify-center shadow-lg hover:-translate-y-1 rounded-lg border-blue-400"><h2 className="text-3xl font-black text-blue-300">시그니처 스카우트</h2><p className="text-sm mt-2 text-gray-400">플래티넘 · 95 이상 · 5장 또는 10장＋수상 카드 · 계약서</p></button>
-                      </div>
-                  )}
+                  {currentMenu==='TEAM_MANAGE'&&<ClubManagement onNavigate={changeMenu} onPending={label=>showToast(`${label}은 준비 중입니다.`)}/>}
 
                   {currentMenu === 'LINEUP' && <section className="lineup-card-page"><header className="lineup-card-heading"><div><small>{favTeam} / TEAM LINEUP</small><h1>우리 팀 라인업</h1><p>타자 2장 선택 후 타순 교체 · 드래그 이동 · 이름 아래 화살표로 수비 변경</p></div><span>변경 내용 자동 저장</span></header><LineupControls state={progressionState} onCommit={commitProgression} showToast={showToast}/></section>}
                   {currentMenu === 'LEGEND_CUSTOM' && <LegendCustomizer state={progressionState} database={FULL_DATABASE} onCommit={commitProgression} showToast={showToast}/>}
@@ -637,7 +623,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                       </div>
                   )}
 
-                  {['LEAGUE','ARCHIVE'].includes(currentMenu) && <ManagerWorkbench initialTab={currentMenu==='LEAGUE'?'시즌 리그':'도감'} catalog={FULL_DATABASE} meta={catalogMeta} inventory={inventory} players={myPlayers} setPlayers={setMyPlayers} lineup={lineup} setLineup={setLineup} manager={manager} setManager={setManager} team={favTeam} showToast={showToast} onReward={receiveLeagueReward} onGoal={receiveLeagueGoal} onLeagueBuy={purchaseLeagueSupply}/>}
+                  {['LEAGUE','ARCHIVE','SET_DECK'].includes(currentMenu) && <ManagerWorkbench key={currentMenu} initialTab={currentMenu==='LEAGUE'?'시즌 리그':currentMenu==='SET_DECK'?'덱 효과':'도감'} catalog={FULL_DATABASE} meta={catalogMeta} inventory={inventory} players={myPlayers} setPlayers={setMyPlayers} lineup={lineup} setLineup={setLineup} manager={manager} setManager={setManager} team={favTeam} showToast={showToast} onReward={receiveLeagueReward} onGoal={receiveLeagueGoal} onLeagueBuy={purchaseLeagueSupply}/>}
 
               </main>
               </div>
