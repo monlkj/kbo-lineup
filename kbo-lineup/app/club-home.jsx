@@ -1,6 +1,6 @@
 'use client';
 
-import {BookOpen, CalendarCheck, ClipboardList, Coins, Gift, Mail, Package, Settings, Shield, ShoppingCart, Sparkles, Swords, Trophy, Users} from 'lucide-react';
+import {BookOpen, CalendarCheck, ClipboardList, Coins, Gift, Mail, Package, Settings, Shield, ShoppingCart, Sparkles, Star, Swords, Trophy, Users} from 'lucide-react';
 import './club-home.css';
 
 const sections=[
@@ -15,13 +15,25 @@ const sections=[
  {label:'이벤트',detail:'기간 한정 행사',icon:Gift},
 ];
 
-export default function ClubHome({team,season,coins,mailCount,onNavigate,onMail,onInventory,onSettings,onAttendance,onPending}){
+export default function ClubHome({team,account,season,coins,points,stars,rosterCount,rosterLimit,mailCount,onNavigate,onMail,onInventory,onSettings,onAttendance,onPending}){
  return <section className="club-home" aria-label="메인 메뉴">
+  <header className="club-home-top">
+   <div className="club-home-identity">
+    <div className="club-home-emblem"><Shield size={24} aria-hidden="true"/></div>
+    <div><h1>{account} 구단</h1><span>{team} · 보유 선수 {rosterCount}/{rosterLimit}</span></div>
+   </div>
+   <div className="club-home-balances" aria-label="보유 재화">
+    <span><Coins size={17} aria-hidden="true"/><small>리그 코인</small><b>{coins.toLocaleString()}</b></span>
+    <span><span aria-hidden="true">P</span><small>포인트</small><b>{points.toLocaleString()}</b></span>
+    <span><Star size={17} aria-hidden="true"/><small>스타</small><b>{stars.toLocaleString()}</b></span>
+   </div>
+  </header>
   <div className="club-home-board">
    <button type="button" className="club-home-league" onClick={()=>onNavigate('LEAGUE')}>
     <span className="club-home-season"><Trophy size={18} aria-hidden="true"/> {season?.year??2026} 시즌</span>
     <span className="club-home-league-name">리그</span>
     <span className="club-home-league-progress">{team} · {season?.day??0} / 144경기</span>
+    <progress className="club-home-progress" aria-label="정규시즌 진행" max={144} value={season?.day??0}/>
     <span className="club-home-league-action">리그 입장 <span aria-hidden="true">→</span></span>
    </button>
    <div className="club-home-tiles">

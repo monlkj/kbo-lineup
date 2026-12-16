@@ -549,7 +549,7 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
               {toast && ( <div role="status" className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-black/90 text-white px-6 py-3 rounded border border-gray-500 font-black shadow-2xl animate-bounce">{toast}</div> )}
 
               <div inert={!!(manager.pendingCombination||manager.pendingSkillChange)}>
-              <header className="com2us-panel p-4 flex justify-between items-center sticky top-0 z-40 rounded-b-lg mb-4 mx-2 mt-2">
+              {currentMenu!=='HOME'&&<header className="com2us-panel p-4 flex justify-between items-center sticky top-0 z-40 rounded-b-lg mb-4 mx-2 mt-2">
                   <div className="flex items-center gap-4">
                       <button onClick={() => changeMenu('HOME')} className="font-black text-2xl text-blue-400 hover:text-blue-300 drop-shadow-md">◀ 홈</button>
                       <div className="flex flex-wrap gap-3 ml-4">
@@ -564,17 +564,18 @@ import {LEGEND_SKILL_RATE,SKILL_DB,generateSingleSkill,generateSkills,sanitizeSk
                       <button onClick={() => { setIsModalOpen(true); setModalTab('INVENTORY'); }} className="bg-gray-800 border border-gray-500 px-4 py-2 font-black hover:bg-gray-700 rounded text-gray-300">보관함</button>
                       <button onClick={() => setSettingsModal(true)} className="bg-gray-800 border border-gray-500 px-3 py-2 font-black hover:bg-gray-700 rounded">⚙️</button>
                   </div>
-              </header>
+              </header>}
 
-              <main className="flex-1 max-w-7xl w-full mx-auto p-4">
-                <div className="club-strip"><span>⚾ {favTeam} · {teamCode.toUpperCase()} 구단</span><span>보유 선수 {myPlayers.length} / {rosterLimit}명 · 자동 저장</span></div>
-                <section className="test-resource-panel" aria-label="시험용 재화 지원"><div><b>TEST · 무제한 재화 지원</b><p>포인트·스타 각 999,999,999 / 변경권·돌파권·계약서·만능 재료 각 999장 / 선수팩 각 100장. 이 구단에 저장되며 언제든 다시 충전할 수 있습니다.</p>{manager.testResourcesUsed&&<small>시험용 지원을 사용한 구단입니다.</small>}</div><button className="com2us-button" onClick={supportTestResources}>시험용 재화 무한 지원</button></section>
+              <main className={currentMenu==='HOME'?'club-home-main':'flex-1 max-w-7xl w-full mx-auto p-4'}>
+                {currentMenu!=='HOME'&&<><div className="club-strip"><span>⚾ {favTeam} · {teamCode.toUpperCase()} 구단</span><span>보유 선수 {myPlayers.length} / {rosterLimit}명 · 자동 저장</span></div><section className="test-resource-panel" aria-label="시험용 재화 지원"><div><b>TEST · 무제한 재화 지원</b><p>포인트·스타 각 999,999,999 / 변경권·돌파권·계약서·만능 재료 각 999장 / 선수팩 각 100장. 이 구단에 저장되며 언제든 다시 충전할 수 있습니다.</p>{manager.testResourcesUsed&&<small>시험용 지원을 사용한 구단입니다.</small>}</div><button className="com2us-button" onClick={supportTestResources}>시험용 재화 무한 지원</button></section></>}
                 {!['HOME','TEAM_MANAGE'].includes(currentMenu) && <button className="back-link" onClick={() => changeMenu('TEAM_MANAGE')}>팀 관리 메뉴</button>}
-                  {currentMenu==='HOME'&&<ClubHome team={favTeam} season={manager.season} coins={manager.leagueTokens||0}
+                  {currentMenu==='HOME'&&<><ClubHome team={favTeam} account={teamCode} season={manager.season} coins={manager.leagueTokens||0}
+                    points={currency.points} stars={currency.stars} rosterCount={myPlayers.length} rosterLimit={rosterLimit}
                     mailCount={mailbox.length} onNavigate={changeMenu} onAttendance={getDailyReward}
                     onMail={()=>{setModalTab('MAILBOX');setIsModalOpen(true);}}
                     onInventory={()=>{setModalTab('INVENTORY');setIsModalOpen(true);}}
-                    onSettings={()=>setSettingsModal(true)} onPending={label=>showToast(`${label}은 준비 중입니다.`)}/>}
+                    onSettings={()=>setSettingsModal(true)} onPending={label=>showToast(`${label}은 준비 중입니다.`)}/>
+                    <details className="club-home-test"><summary>시험용 재화 지원</summary><section className="test-resource-panel" aria-label="시험용 재화 지원"><div><b>TEST · 무제한 재화 지원</b><p>포인트·스타 각 999,999,999 / 변경권·돌파권·계약서·만능 재료 각 999장 / 선수팩 각 100장. 이 구단에 저장되며 언제든 다시 충전할 수 있습니다.</p>{manager.testResourcesUsed&&<small>시험용 지원을 사용한 구단입니다.</small>}</div><button className="com2us-button" onClick={supportTestResources}>시험용 재화 무한 지원</button></section></details></>}
 
                   {currentMenu==='TEAM_MANAGE'&&<ClubManagement onNavigate={changeMenu} onPending={label=>showToast(`${label}은 준비 중입니다.`)}/>}
 
