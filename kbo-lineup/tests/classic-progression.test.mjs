@@ -26,7 +26,7 @@ test('combination consumes once, persists blind choices, claims once and enforce
 });
 
 
-test('all legend recipes require own-franchise awards, verified national card, and two exact coaches; legacy migration preserves resources',()=>{
+test('all legend recipes have valid awards, verified national card, and two exact coaches; legacy migration preserves resources',()=>{
  for(const target of db.filter(c=>c.grade==='LEGEND')){const r=rules.legendRecipe(target,db);assert.equal(r.length,12);for(const slot of r.slice(6,10))assert.ok(db.some(c=>rules.matchesLegend({...c,grade:'PLATINUM',...(slot.kind==='NATIONAL'?{cardType:'NATIONAL'}:{})},slot)),JSON.stringify({target:target.name,team:target.team,slot}));for(const slot of r.slice(10))assert.ok(rules.COACHES.some(c=>c.id===slot.coachId));}
  let s=rules.searchLegend(state(),db,'',false,1000,()=>0);const old=s.manager.legendScout;const requirements=[...old.requirements.slice(0,6),old.requirements[8],old.requirements[7],old.requirements[6]].map(x=>({...x}));delete requirements[6].team;delete requirements[7].team;delete requirements[8].team;s={...s,inventory:Array.from({length:9},()=>({packId:rules.CLASSIC.legendWild})),manager:{...s.manager,legendScout:{...old,recipeVersion:undefined,requirements,pledges:Array(9).fill('item:'+rules.CLASSIC.legendWild)}}};const before=clone(s),next=rules.migrateLegendRecipe(s,db);assert.equal(next.manager.legendScout.requirements.length,12);assert.deepEqual(next.manager.legendScout.requirements.slice(0,6),requirements.slice(0,6));assert.equal(next.manager.legendScout.pledges.filter(Boolean).length,9);assert.deepEqual(next.currency,s.currency);assert.deepEqual(next.inventory,s.inventory);assert.deepEqual(clone(s),before);
  const coach=next.manager.legendScout.requirements[10];const wrong={id:'wrong',packId:'coach_material',coachId:'not-real'};assert.equal(rules.matchesCoach(wrong,coach),false);assert.throws(()=>rules.pledgeLegend({...next,inventory:[...next.inventory,wrong]},10,'coach:wrong'),/코치/);
@@ -36,4 +36,14 @@ test('all legend recipes require own-franchise awards, verified national card, a
 test('legend difficulty migration releases excess wildcard pledges without consuming inventory and material packs spend earned coins',()=>{
  let s=rules.searchLegend(state(),db,'',false,1000,()=>0);s.manager.legendScout.pledges=Array(12).fill('item:'+rules.CLASSIC.legendWild);delete s.manager.legendScout.difficultyVersion;s.inventory=Array.from({length:12},()=>({packId:rules.CLASSIC.legendWild}));const next=rules.migrateLegendDifficulty(s);assert.equal(next.manager.legendScout.pledges.filter(Boolean).length,2);assert.deepEqual(next.inventory,s.inventory);assert.ok(next.manager.legendScout.pledges.slice(0,6).every(x=>x===null));assert.ok(next.manager.legendScout.pledges.slice(10).every(x=>x===null));
  assert.throws(()=>rules.buyLegendMaterial(next,db),/코인/);const funded={...next,manager:{...next.manager,leagueTokens:10}};const card=rules.buyLegendMaterial(funded,db,()=>0);assert.equal(card.state.manager.leagueTokens,0);assert.equal(card.card.grade,'SPECIAL');for(const [roll,grade] of [[0,'SPECIAL'],[.5,'HERO'],[.99,'PLATINUM']]){for(const slotRoll of [0,.99]){const rolls=[slotRoll,roll,0];const result=rules.buyLegendMaterial(funded,db,()=>rolls.shift());assert.equal(result.card?.grade??result.state.manager.coachCards.at(-1).grade,grade);}}assert.equal(card.card.id,next.manager.legendScout.requirements[0].cardId);assert.deepEqual(funded.players,[]);const coach=rules.buyLegendMaterial(funded,db,()=>.99);assert.ok(coach.state.manager.coachCards.some(i=>i.packId==='coach_material'));assert.equal(coach.state.manager.leagueTokens,0);
+});
+
+
+test('legend MVP and Golden Glove materials allow another club while All-Star is club-specific',()=>{
+ const card={team:'롯데',grade:'PLATINUM',awards:['MVP','골든글러브','올스타'].map(type=>({type}))};
+ const slot={kind:'AWARD',team:'삼성',grade:'PLATINUM'};
+ assert.equal(rules.matchesLegend(card,{...slot,award:'MVP'}),true);
+ assert.equal(rules.matchesLegend(card,{...slot,award:'골든글러브'}),true);
+ assert.equal(rules.matchesLegend(card,{...slot,award:'올스타'}),false);
+ assert.equal(rules.matchesLegend({...card,grade:'HERO'},{...slot,award:'MVP'}),false);
 });

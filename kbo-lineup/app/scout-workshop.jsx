@@ -3,10 +3,10 @@ import {useMemo,useState} from 'react';
 import PlayerCard from './player-card';
 import {LEGEND_CATALOG} from './legend-registry.js';
 import {legendMaterialStatus,legendMaterialOptions} from './legend-material-status.js';
-import {legendRecipe,buyLegendMaterial} from './classic-progression.js';
+import {legendRecipe,buyLegendMaterial,isOpenLegendAward} from './classic-progression.js';
 import {ownedCoaches} from './coaching.js';
 import {LEGEND_SELECT_SCOUT,scoutDesignatedLegend,availableLegendWilds,migrateScouting,prepareLegend,expandScout,scout,registerMaterial,recruitScout,dismissScout,VENUES,venueTeam} from './scouting-rules.js';
-const describe=s=>s.kind==='PLAYER'?`${s.team} ${s.name} '${String(s.year).slice(-2)} · P`:s.kind==='COACH'?`${s.team} ${s.name} '${String(s.year).slice(-2)} · ${s.role}`:`${s.team} ${s.kind==='NATIONAL'?'국가대표':s.award} · P`;
+const describe=s=>s.kind==='PLAYER'?`${s.team} ${s.name} '${String(s.year).slice(-2)} · P`:s.kind==='COACH'?`${s.team} ${s.name} '${String(s.year).slice(-2)} · ${s.role}`:`${isOpenLegendAward(s)?'구단 무관':s.team} ${s.kind==='NATIONAL'?'국가대표':s.award} · P`;
 export default function ScoutWorkshop({state,database,onCommit,onResult,showToast,onGradeTarget}){
  const [designated,setDesignated]=useState(false),[designatedId,setDesignatedId]=useState(''),[designatedName,setDesignatedName]=useState(''),[designatedTeam,setDesignatedTeam]=useState(''),[tab,setTab]=useState(state.manager.requestedLegendId?'BOOK':'SCOUT'),[team,setTeam]=useState('삼성'),[target,setTarget]=useState(state.manager.requestedLegendId||''),[slot,setSlot]=useState(null),[confirm,setConfirm]=useState(null),[name,setName]=useState('');const next=migrateScouting(state),sc=next.manager.scouting,book=sc.books[target],candidate=sc.queue.find(c=>c.card.id===target);
  const previewOn=!!sc.previewOn;
